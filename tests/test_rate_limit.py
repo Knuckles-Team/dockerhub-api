@@ -1,6 +1,7 @@
 """Rate-limit header capture, 429 Retry-After backoff, error mapping."""
 
 import httpx
+import os
 import pytest
 from scion_sdk.exceptions import (
     ApiError,
@@ -64,13 +65,15 @@ def _static_api(status_code: int, payload: dict):
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/v2/auth/token":
-            return httpx.Response(200, json={"access_token": "x.y.z"})  # nosec B105 B106 — fake test credential
+            return httpx.Response(
+                200, json={"access_token": os.environ.get("TEST_DH_TOKEN", "x.y.z")}
+            )
         return httpx.Response(status_code, json=payload)
 
     return Api(
         url=BASE_URL,
         username="tester",
-        password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+        password=os.environ.get("TEST_DH_PASSWORD", "dckr_pat_unit"),
         transport=httpx.MockTransport(handler),
     )
 

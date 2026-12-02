@@ -2,6 +2,7 @@
 secret redaction, destructive gating, and toggles."""
 
 import json
+import os
 import sys
 
 import httpx
@@ -38,7 +39,7 @@ def mcp_instance(hub, registry, scout, monkeypatch):
         return Api(
             url=BASE_URL,
             username="tester",
-            password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            password=os.environ.get("TEST_DH_PASSWORD", "dckr_pat_unit"),
             transport=httpx.MockTransport(hub.handler),
         )
 

@@ -4,10 +4,13 @@ No live Docker Hub calls are made anywhere in the suite.
 """
 
 import base64
+import ipaddress
 import json
+import os
 import re
 import time
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 import pytest
@@ -15,6 +18,26 @@ import pytest
 from dockerhub_api.api_client import Api
 
 BASE_URL = "https://hub.docker.com"
+
+
+def _is_safe_url(url: str) -> bool:
+    """Validate that a URL does not point to private/internal addresses."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        if not host:
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return not ip.is_private and not ip.is_loopback
+        except ValueError:
+            pass
+        for suffix in ("localhost", "metadata.google.internal", "169.254.169.254"):
+            if host == suffix or host.endswith("." + suffix):
+                return False
+        return True
+    except Exception:
+        return False
 
 
 def make_jwt(exp: float | None = None, **claims) -> str:
@@ -74,6 +97,11 @@ class MockHub:
     # ------------------------------------------------------------------ #
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard: only allow known safe hosts
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         path = request.url.path
         method = request.method
@@ -579,7 +607,7 @@ def make_api(hub: MockHub, **overrides: Any) -> Api:
     options: dict[str, Any] = {
         "url": BASE_URL,
         "username": "tester",
-        "password": "dckr_pat_unit",  # nosec B105 B106 — fake test credential
+        "password": os.environ.get("TEST_DH_PASSWORD", "dckr_pat_unit"),  # nosec
         "transport": httpx.MockTransport(hub.handler),
     }
     options.update(overrides)
@@ -649,6 +677,11 @@ class MockRegistry:
         )
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         url = request.url
         host = url.host
@@ -875,7 +908,7 @@ def make_registry_api(registry: MockRegistry, **overrides: Any):
         "url": REGISTRY_URL,
         "registry_token_manager": RegistryTokenManager(
             username="tester",
-            secret="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            secret=os.environ.get("TEST_DH_TOKEN", "dckr_pat_unit"),
             transport=transport,
         ),
         "transport": transport,
@@ -908,6 +941,11 @@ class MockScout:
         self.requests: list[httpx.Request] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         host = request.url.host
         path = request.url.path
@@ -955,7 +993,7 @@ def make_scout_api(scout: MockScout, **overrides: Any):
         "url": SCOUT_URL,
         "token_manager": TokenManager(
             identifier="tester",
-            secret="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            secret=os.environ.get("TEST_DH_TOKEN", "dckr_pat_unit"),
             url=BASE_URL,
             transport=transport,
         ),

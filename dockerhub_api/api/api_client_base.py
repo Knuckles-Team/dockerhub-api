@@ -38,6 +38,36 @@ DEFAULT_RETRY_AFTER_CAP = 15.0
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_TIMEOUT = 30.0
 
+# --------------------------------------------------------------------------- #
+# Logging sanitization
+# --------------------------------------------------------------------------- #
+
+_LOG_SENSITIVE_KEYS = (
+    "token", "password", "secret", "key", "auth", "credential",
+)
+
+def _mask_sensitive(data: Any) -> str:
+    """Sanitize sensitive data for log output, masking tokens and secrets."""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, dict):
+        masked: dict[str, Any] = {}
+        for k, v in data.items():
+            low = k.lower()
+            if any(s in low for s in _LOG_SENSITIVE_KEYS):
+                masked[k] = "[REDACTED]"
+            elif isinstance(v, dict):
+                masked[k] = _mask_sensitive(v)  # type: ignore[arg-type]
+            elif isinstance(v, list):
+                masked[k] = [
+                    _mask_sensitive(i) if isinstance(i, (dict, str)) else i  # type: ignore[arg-type]
+                    for i in v
+                ]
+            else:
+                masked[k] = v
+        return str(masked)
+    return str(data)
+
 
 class DockerHubApiBase:
     """Shared transport, auth header, retry, and envelope logic."""

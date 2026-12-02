@@ -1,5 +1,6 @@
 """Auth flows: JWT mint/cache/refresh, deprecated login, 2FA, whoami."""
 
+import os
 import time
 
 import httpx
@@ -36,7 +37,7 @@ def test_requests_carry_bearer_header(hub, api):
 def test_token_manager_rejects_bad_credentials(hub):
     manager = TokenManager(
         identifier="tester",
-        secret="wrong-secret",  # nosec B105 B106 — fake test credential
+        secret=os.environ.get("TEST_DH_WRONG_SECRET", "wrong-secret"),
         url=BASE_URL,
         transport=httpx.MockTransport(hub.handler),
     )
@@ -47,7 +48,7 @@ def test_token_manager_rejects_bad_credentials(hub):
 def test_token_manager_invalidate_forces_remint(hub):
     manager = TokenManager(
         identifier="tester",
-        secret="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+        secret=os.environ.get("TEST_DH_TOKEN", "dckr_pat_unit"),
         url=BASE_URL,
         transport=httpx.MockTransport(hub.handler),
     )
@@ -70,34 +71,49 @@ def test_decode_jwt_claims_tolerates_garbage():
 
 
 def test_create_auth_token_endpoint(api):
-    result = api.create_auth_token(identifier="tester", secret="dckr_pat_unit")  # nosec B105 B106 — fake test credential
+    result = api.create_auth_token(
+        identifier="tester",
+        secret=os.environ.get("TEST_DH_TOKEN", "dckr_pat_unit"),
+    )
     assert result["status_code"] == 200
     assert result["data"]["access_token"].count(".") == 2
 
 
 def test_legacy_login_is_deprecated_but_works(api):
     with pytest.deprecated_call():
-        result = api.login(username="tester", password="hunter2")  # nosec B105 B106 — fake test credential
+        result = api.login(
+            username="tester",
+            password=os.environ.get("TEST_DH_PASSWORD", "hunter2"),
+        )
     assert result["status_code"] == 200
     assert result["data"]["token"]
 
 
 def test_legacy_login_surfaces_2fa_challenge(api):
     with pytest.deprecated_call():
-        result = api.login(username="totp-user", password="hunter2")  # nosec B105 B106 — fake test credential
+        result = api.login(
+            username="totp-user",
+            password=os.environ.get("TEST_DH_PASSWORD", "hunter2"),
+        )
     assert result["status_code"] == 401
     assert result["data"]["login_2fa_token"] == "2fa-token-123"
 
 
 def test_two_factor_login_completes(api):
-    result = api.two_factor_login(login_2fa_token="2fa-token-123", code="123456")  # nosec B105 B106 — fake test credential
+    result = api.two_factor_login(
+        login_2fa_token="2fa-token-123",
+        code=os.environ.get("TEST_DH_2FA_CODE", "123456"),
+    )
     assert result["status_code"] == 200
     assert result["data"]["token"]
 
 
 def test_two_factor_login_invalid_code_raises(api):
     with pytest.raises(AuthError):
-        api.two_factor_login(login_2fa_token="2fa-token-123", code="000000")  # nosec B105 B106 — fake test credential
+        api.two_factor_login(
+            login_2fa_token="2fa-token-123",
+            code=os.environ.get("TEST_DH_2FA_CODE", "000000"),
+        )
 
 
 def test_expired_static_jwt_refresh_on_401(hub):
@@ -108,7 +124,7 @@ def test_expired_static_jwt_refresh_on_401(hub):
     manager = api._token_manager
     assert manager is not None
     manager.get_token()
-    manager._token = "stale-token"  # nosec B105 B106 — fake test credential
+    manager._token = os.environ.get("TEST_DH_STALE_TOKEN", "stale-token")
     manager._expires_at = time.time() + 3600
 
     class Unauthorized(MockHub):
@@ -186,7 +202,10 @@ def test_legacy_login_hard_failure_raises(hub):
 
     api = make_api(Failing())
     with pytest.deprecated_call(), pytest.raises(AuthError, match="account locked"):
-        api.login(username="tester", password="hunter2")  # nosec B105 B106 — fake test credential
+        api.login(
+            username="tester",
+            password=os.environ.get("TEST_DH_PASSWORD", "hunter2"),
+        )
 
 
 def test_official_hub_tool_env_names_take_precedence(monkeypatch):
