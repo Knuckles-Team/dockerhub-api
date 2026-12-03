@@ -65,28 +65,9 @@ def tool_payload(result):
     return json.loads(result.content[0].text)
 
 
-_SESSIONS: dict[int, Client] = {}
-
-
-@pytest.fixture(autouse=True)
-async def _close_sessions():
-    """One MCP session per server per test.
-
-    The served call ledger refuses a repeated JSON-RPC request id, and every new
-    client session restarts its ids, so a test makes all its calls on one session.
-    """
-    yield
-    for client in _SESSIONS.values():
-        await client.__aexit__(None, None, None)
-    _SESSIONS.clear()
-
-
 async def _call(mcp, name, args):
-    client = _SESSIONS.get(id(mcp))
-    if client is None:
-        client = _SESSIONS[id(mcp)] = Client(mcp)
-        await client.__aenter__()
-    return tool_payload(await client.call_tool(name, args))
+    async with Client(mcp) as client:
+        return tool_payload(await client.call_tool(name, args))
 
 
 async def test_all_tools_registered(mcp_instance):
