@@ -25,24 +25,28 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 1. **Given** the connector is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001` (default content) is exercised, **Then** `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt.
 2. **Given** the connector is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` (declare access contracts for the competency reads of dockerhub-api) is exercised, **Then** declare access contracts for the competency reads of dockerhub-api.
 3. **Given** OpenBao is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` is exercised, **Then** the result holds `secret_ref` and `expires_at` and never the token value.
+4. **Given** OpenBao is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` is exercised, **Then** the result holds `secret_ref` and `expires_at` and never the organization token value.
 
 ### Edge Cases
 
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001` is not met, its proving test fails: default content.
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` is not met, its proving test fails: declare access contracts for the competency reads of dockerhub-api.
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` is not met, its proving test fails: The minted access token is stored in OpenBao and never served.
+- If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` is not met, its proving test fails: The minted organization access token is stored in OpenBao and never served.
 
 ## Requirements
 
 - **FR-001**: Default content. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001`.
 - **FR-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **FR-004**: The minted access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
+- **FR-005**: The minted organization access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001`.
 - **SC-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **SC-004**: The result holds `secret_ref` and `expires_at`, never the token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
+- **SC-005**: The result holds `secret_ref` and `expires_at`, never the organization token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
 
 ## Assumptions
 
@@ -56,3 +60,4 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 | FR-001 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |

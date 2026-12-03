@@ -27,6 +27,8 @@ from scion_sdk.exceptions import (
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
+from dockerhub_api.secret_sink import OpenBaoSecretWriter
+
 logger = logging.getLogger(__name__)
 
 JSON_CONTENT_TYPE = "application/json"
@@ -184,6 +186,10 @@ class DockerHubApiBase:
     # ------------------------------------------------------------------ #
     # Request engine
     # ------------------------------------------------------------------ #
+
+    def _secret_writer(self) -> OpenBaoSecretWriter:
+        writer = getattr(self, "secret_writer", None)
+        return writer or OpenBaoSecretWriter.from_settings()
 
     def _request(
         self,

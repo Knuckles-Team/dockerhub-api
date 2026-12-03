@@ -14,6 +14,7 @@ from dockerhub_api.dockerhub_input_models import (
     OrgAccessTokenModel,
     OrgAccessTokenPatchModel,
 )
+from dockerhub_api.secret_sink import SecretSinkError
 from dockerhub_api.dockerhub_response_models import (
     OrgAccessToken,
     OrgAccessTokenPage,
@@ -50,7 +51,8 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
 
         ``resources`` entries scope the token to ``TYPE_REPO`` / ``TYPE_ORG``
         resources with path globs and per-resource scopes. The plaintext token
-        is only returned once, in this response.
+        is returned by Docker Hub once; it is written to OpenBao and never
+        returned. The result carries ``secret_ref`` and ``expires_at``.
         """
         model = OrgAccessTokenCreateModel(
             org=org,
@@ -60,11 +62,40 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
             scopes=scopes,
             resources=resources,
         )
+        writer = self._secret_writer()  # fail before minting when unconfigured
         envelope = self._request(
             "POST", f"/v2/orgs/{model.org}/access-tokens", json=model.payload
         )
-        envelope["data"] = validate_lenient(OrgAccessToken, envelope["data"])
-        return envelope
+        data = envelope.get("data") or {}
+        token = data.get("token")
+        token_id = data.get("id")
+        if not token or not token_id:
+            raise SecretSinkError("Docker Hub returned no token to store")
+        try:
+            secret_ref = writer.write(
+                f"org-access-tokens/{model.org}/{token_id}", token
+            )
+        except SecretSinkError:
+            # Shown once; without a stored copy it is useless, so revoke it.
+            self._request(
+                "DELETE", f"/v2/orgs/{model.org}/access-tokens/{token_id}"
+            )
+            raise
+        expires = data.get("expires_at")
+        return {
+            "status_code": envelope.get("status_code"),
+            "data": {
+                "id": token_id,
+                "label": data.get("label"),
+                "scopes": data.get("scopes"),
+                "resources": data.get("resources"),
+                "secret_ref": secret_ref,
+                "expires_at": expires,
+            },
+            "secret_ref": secret_ref,
+            "expires_at": expires,
+            "rate_limit": envelope.get("rate_limit"),
+        }
 
     def get_org_access_token(self, org: str, token_id: str) -> dict[str, Any]:
         """Get one organization access token by id."""

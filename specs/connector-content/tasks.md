@@ -8,3 +8,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T002 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002 Declare access contracts for the competency reads of dockerhub-api.
 - [ ] T003 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R003 Destructive operations use the SDK's one declaration and guard.
 - [x] T004 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004 The minted access token is stored in OpenBao and never served.
+- [x] T005 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005 The minted organization access token is stored in OpenBao and never served.

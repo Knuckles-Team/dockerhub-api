@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.3] - 2026-12-03
+
+### Changed
+- `dockerhub_create_org_access_token` stores the minted token in OpenBao under `apps/dockerhub-mcp/org-access-tokens/<org>/<id>` and returns `secret_ref` and `expires_at`; the token value is never served.
+
 ## [1.4.2] - 2026-12-03
 
 ### Changed

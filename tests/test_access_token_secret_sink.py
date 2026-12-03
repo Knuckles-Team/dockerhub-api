@@ -77,3 +77,34 @@ def test_failed_write_revokes_the_minted_token_without_leaking_it(hub, api):
         api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106
     assert TOKEN not in str(err.value)
     assert hub.requests[-1].method == "DELETE"
+
+
+async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
+    """CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005."""
+    bao = FakeOpenBao()
+    mcp = _server(hub, bao, monkeypatch)
+    org_token = "dckr_oat_PLAINTEXT"  # nosec B105 B106 — fake test credential
+    with caplog.at_level(logging.DEBUG):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "dockerhub_create_org_access_token",
+                {"org": "acme", "label": "bot", "expires_at": "2027-01-01T00:00:00Z"},
+            )
+    served = json.dumps(
+        {"data": result.data, "structured": result.structured_content,
+         "content": [c.model_dump(mode="json") for c in result.content]},
+        default=str,
+    )
+    payload = result.structured_content
+    assert payload["secret_ref"] == (
+        "openbao://apps/dockerhub-mcp/org-access-tokens/acme/oat-2#TOKEN"
+    )
+    assert payload["expires_at"] == "2027-01-01T00:00:00Z"
+    assert org_token not in served and "REDACTED" not in served
+    assert org_token not in caplog.text
+    ledgers = [str(getattr(m, "_ledger", "")) for m in getattr(mcp, "middleware", [])]
+    assert all(org_token not in entry for entry in ledgers)
+    assert len(bao.requests) == 1
+    assert bao.secrets["apps/data/dockerhub-mcp/org-access-tokens/acme/oat-2"] == {
+        "TOKEN": org_token
+    }

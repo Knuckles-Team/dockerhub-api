@@ -14,7 +14,7 @@ from dockerhub_api.dockerhub_input_models import (
     AccessTokenModel,
     AccessTokenPatchModel,
 )
-from dockerhub_api.secret_sink import OpenBaoSecretWriter, SecretSinkError
+from dockerhub_api.secret_sink import SecretSinkError
 from dockerhub_api.dockerhub_response_models import (
     AccessToken,
     AccessTokenPage,
@@ -73,10 +73,6 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
             "expires_at": data.get("expires_at"),
             "rate_limit": envelope.get("rate_limit"),
         }
-
-    def _secret_writer(self) -> OpenBaoSecretWriter:
-        writer = getattr(self, "secret_writer", None)
-        return writer or OpenBaoSecretWriter.from_settings()
 
     def get_access_token(self, uuid: str) -> dict[str, Any]:
         """Get one personal access token by UUID."""

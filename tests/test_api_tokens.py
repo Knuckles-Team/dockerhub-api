@@ -56,6 +56,9 @@ def test_list_oats(hub, api):
 
 
 def test_create_oat_with_resources(hub, api):
+    from tests.conftest import FakeOpenBao, make_secret_writer
+
+    api.secret_writer = make_secret_writer(FakeOpenBao())
     result = api.create_org_access_token(
         org="acme",
         label="release-bot",
@@ -67,7 +70,7 @@ def test_create_oat_with_resources(hub, api):
         ],
     )
     assert result["status_code"] == 201
-    assert result["data"]["token"] == "dckr_oat_PLAINTEXT"
+    assert "dckr_oat_PLAINTEXT" not in json.dumps(result)
     body = json.loads(hub.requests[-1].content)
     assert body["label"] == "release-bot"
     assert body["expires_at"] == "2027-01-01T00:00:00Z"
