@@ -1,0 +1,79 @@
+"""CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004: the minted token goes to OpenBao, not the model."""
+
+import json
+import logging
+
+import httpx
+import pytest
+from fastmcp import Client
+from scion_sdk.connector import build_server
+
+import dockerhub_api.auth as hub_auth_module
+from dockerhub_api.api_client import Api
+from dockerhub_api.secret_sink import SecretSinkError
+from tests.conftest import BASE_URL, FakeOpenBao, make_secret_writer
+
+TOKEN = "dckr_pat_PLAINTEXT"  # nosec B105 B106 — fake test credential
+
+
+def _server(hub, bao, monkeypatch):
+    def fake_get_client(**_kwargs):
+        api = Api(
+            url=BASE_URL,
+            username="tester",
+            password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            transport=httpx.MockTransport(hub.handler),
+        )
+        api.secret_writer = make_secret_writer(bao)
+        return api
+
+    monkeypatch.setattr(hub_auth_module, "get_client", fake_get_client)
+    monkeypatch.setattr("sys.argv", ["dockerhub-mcp"])
+    return build_server("dockerhub_api", command_args=[])[1]
+
+
+async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
+    bao = FakeOpenBao()
+    mcp = _server(hub, bao, monkeypatch)
+    with caplog.at_level(logging.DEBUG):
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "dockerhub_create_access_token",
+                {"token_label": "ci", "scopes": ["repo:read"]},
+            )
+    served = json.dumps(
+        {"data": result.data, "structured": result.structured_content,
+         "content": [c.model_dump(mode="json") for c in result.content]},
+        default=str,
+    )
+    payload = result.structured_content
+    assert payload["secret_ref"] == "openbao://apps/dockerhub-mcp/access-tokens/pat-2#TOKEN"
+    assert payload["expires_at"] == "2027-01-01T00:00:00Z"
+    assert TOKEN not in served
+    assert "REDACTED" not in served
+    assert TOKEN not in caplog.text
+    ledgers = [
+        str(getattr(m, "_ledger", ""))
+        for m in getattr(mcp, "middleware", [])
+    ]
+    assert all(TOKEN not in entry for entry in ledgers)
+    # OpenBao received the value exactly once, at the apps path.
+    assert len(bao.requests) == 1
+    assert bao.secrets["apps/data/dockerhub-mcp/access-tokens/pat-2"] == {"TOKEN": TOKEN}
+    assert bao.requests[0].headers["X-Vault-Token"] == "bao-unlock"  # nosec B105
+
+
+def test_unconfigured_openbao_fails_before_minting(hub, api, monkeypatch):
+    for name in ("OPENBAO_ADDR", "OPENBAO_TOKEN_REF"):
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(SecretSinkError):
+        api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106
+    assert not [r for r in hub.requests if r.method == "POST"]
+
+
+def test_failed_write_revokes_the_minted_token_without_leaking_it(hub, api):
+    api.secret_writer = make_secret_writer(FakeOpenBao(status=403))
+    with pytest.raises(SecretSinkError) as err:
+        api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106
+    assert TOKEN not in str(err.value)
+    assert hub.requests[-1].method == "DELETE"

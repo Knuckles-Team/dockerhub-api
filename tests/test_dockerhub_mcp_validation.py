@@ -35,12 +35,16 @@ def mcp_instance(hub, registry, scout, monkeypatch):
     from dockerhub_api.api_client import Api
 
     def fake_get_client(**_kwargs):
-        return Api(
+        from tests.conftest import FakeOpenBao, make_secret_writer
+
+        api = Api(
             url=BASE_URL,
             username="tester",
             password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
             transport=httpx.MockTransport(hub.handler),
         )
+        api.secret_writer = make_secret_writer(FakeOpenBao())
+        return api
 
     monkeypatch.setattr(hub_auth_module, "get_client", fake_get_client)
     monkeypatch.setattr(
@@ -99,9 +103,9 @@ async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
     )
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
     assert minted["data"]["access_token"] == "[REDACTED_SECRET]"
-    # scion-sdk redacts every served tool result and a generated operation tool
-    # cannot declare a secret-bearing field, so the minted PAT is not served.
-    assert created["data"]["token"] == "[REDACTED_SECRET]"
+    # The minted PAT goes to OpenBao; the model gets a reference, not a redacted string.
+    assert created["secret_ref"].startswith("openbao://apps/dockerhub-mcp/access-tokens/")
+    assert "token" not in created["data"]
     assert "dckr_pat_PLAINTEXT" not in json.dumps(listed)
 
 

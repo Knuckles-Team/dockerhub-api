@@ -53,6 +53,7 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Production caller chain
 
 1. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001`: console_script dockerhub-mcp (scion_sdk.cli:serve L18) -> installed_connectors -> dockerhub_api/__init__.py::connector (L115) -> scion_sdk._connector_serve.build_server (L39), which serves the packaged skills, ontology and prompts.
+2. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`: arbora fleet.call -> dockerhub_create_access_token -> dockerhub_api/api/api_client_access_tokens.py::create_access_token -> dockerhub_api/secret_sink.py::OpenBaoSecretWriter.write.
 
 ## Cross-repo seams
 

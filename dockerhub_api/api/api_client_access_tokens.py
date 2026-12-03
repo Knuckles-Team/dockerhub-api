@@ -14,6 +14,7 @@ from dockerhub_api.dockerhub_input_models import (
     AccessTokenModel,
     AccessTokenPatchModel,
 )
+from dockerhub_api.secret_sink import OpenBaoSecretWriter, SecretSinkError
 from dockerhub_api.dockerhub_response_models import (
     AccessToken,
     AccessTokenPage,
@@ -38,16 +39,44 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
     def create_access_token(
         self, token_label: str, scopes: list[str]
     ) -> dict[str, Any]:
-        """Create a personal access token.
+        """Create a personal access token and store it in OpenBao.
 
         Valid scopes: ``repo:admin``, ``repo:write``, ``repo:read``,
-        ``repo:public_read``. The plaintext token is only returned once,
-        in this response.
+        ``repo:public_read``. The plaintext token is returned by Docker Hub
+        once; it is written to OpenBao under the connector's apps path and
+        never returned. The result carries ``secret_ref`` and ``expires_at``.
         """
         model = AccessTokenCreateModel(token_label=token_label, scopes=scopes)
+        writer = self._secret_writer()
         envelope = self._request("POST", "/v2/access-tokens", json=model.payload)
-        envelope["data"] = validate_lenient(AccessToken, envelope["data"])
-        return envelope
+        data = envelope.get("data") or {}
+        token = data.get("token")
+        uuid = data.get("uuid")
+        if not token or not uuid:
+            raise SecretSinkError("Docker Hub returned no token to store")
+        try:
+            secret_ref = writer.write(f"access-tokens/{uuid}", token)
+        except SecretSinkError:
+            # The token is shown once; without a stored copy it is useless, so revoke it.
+            self._request("DELETE", f"/v2/access-tokens/{uuid}")
+            raise
+        return {
+            "status_code": envelope.get("status_code"),
+            "data": {
+                "uuid": uuid,
+                "token_label": data.get("token_label"),
+                "scopes": data.get("scopes"),
+                "secret_ref": secret_ref,
+                "expires_at": data.get("expires_at"),
+            },
+            "secret_ref": secret_ref,
+            "expires_at": data.get("expires_at"),
+            "rate_limit": envelope.get("rate_limit"),
+        }
+
+    def _secret_writer(self) -> OpenBaoSecretWriter:
+        writer = getattr(self, "secret_writer", None)
+        return writer or OpenBaoSecretWriter.from_settings()
 
     def get_access_token(self, uuid: str) -> dict[str, Any]:
         """Get one personal access token by UUID."""

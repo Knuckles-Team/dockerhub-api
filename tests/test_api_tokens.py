@@ -13,9 +13,13 @@ def test_list_pats_pagination(hub, api):
 
 
 def test_create_pat_scopes(hub, api):
+    from tests.conftest import FakeOpenBao, make_secret_writer
+
+    bao = FakeOpenBao()
+    api.secret_writer = make_secret_writer(bao)
     result = api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106 — fake test credential
     assert result["status_code"] == 201
-    assert result["data"]["token"] == "dckr_pat_PLAINTEXT"
+    assert "dckr_pat_PLAINTEXT" not in json.dumps(result)
     assert json.loads(hub.requests[-1].content) == {
         "token_label": "ci",  # nosec B105 B106 — fake test credential
         "scopes": ["repo:read"],

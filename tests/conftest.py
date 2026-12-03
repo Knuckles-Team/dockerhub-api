@@ -188,6 +188,7 @@ class MockHub:
                         "token_label": body.get("token_label"),
                         "scopes": body.get("scopes"),
                         "is_active": True,
+                        "expires_at": "2027-01-01T00:00:00Z",
                     },
                 )
         match = re.fullmatch(r"/v2/access-tokens/([^/]+)", path)
@@ -973,3 +974,30 @@ def scout() -> MockScout:
 @pytest.fixture
 def scout_api(scout):
     return make_scout_api(scout)
+
+
+class FakeOpenBao:
+    """A scriptable in-memory OpenBao KV v2 for httpx.MockTransport."""
+
+    def __init__(self, *, status: int = 200):
+        self.requests: list[httpx.Request] = []
+        self.secrets: dict[str, dict] = {}
+        self.status = status
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        if self.status != 200:
+            return httpx.Response(self.status, json={"errors": ["denied"]})
+        path = request.url.path.removeprefix("/v1/")
+        self.secrets[path] = json.loads(request.content)["data"]
+        return httpx.Response(200, json={"data": {"version": 1}})
+
+
+def make_secret_writer(bao: FakeOpenBao):
+    from dockerhub_api.secret_sink import OpenBaoSecretWriter
+
+    return OpenBaoSecretWriter(
+        "https://bao.test",
+        "bao-unlock",  # nosec B105 B106 — fake test credential
+        transport=httpx.MockTransport(bao.handler),
+    )
