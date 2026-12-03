@@ -65,9 +65,28 @@ def tool_payload(result):
     return json.loads(result.content[0].text)
 
 
+_SESSIONS: dict[int, Client] = {}
+
+
+@pytest.fixture(autouse=True)
+async def _close_sessions():
+    """One MCP session per server per test.
+
+    The served call ledger refuses a repeated JSON-RPC request id, and every new
+    client session restarts its ids, so a test makes all its calls on one session.
+    """
+    yield
+    for client in _SESSIONS.values():
+        await client.__aexit__(None, None, None)
+    _SESSIONS.clear()
+
+
 async def _call(mcp, name, args):
-    async with Client(mcp) as client:
-        return tool_payload(await client.call_tool(name, args))
+    client = _SESSIONS.get(id(mcp))
+    if client is None:
+        client = _SESSIONS[id(mcp)] = Client(mcp)
+        await client.__aenter__()
+    return tool_payload(await client.call_tool(name, args))
 
 
 async def test_all_tools_registered(mcp_instance):
@@ -86,7 +105,7 @@ async def test_get_repositories(mcp_instance):
     assert payload["rate_limit"]["limit"] == 180
 
 
-async def test_auth_jwt_redacted_but_pat_visible_on_create(mcp_instance):
+async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
     minted = await _call(
         mcp_instance,
         "dockerhub_create_auth_token",
@@ -98,8 +117,10 @@ async def test_auth_jwt_redacted_but_pat_visible_on_create(mcp_instance):
         {"token_label": "ci", "scopes": ["repo:read"]},
     )
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
-    assert minted["data"]["access_token"] == "***redacted***"
-    assert created["data"]["token"] == "dckr_pat_PLAINTEXT"
+    assert minted["data"]["access_token"] == "[REDACTED_SECRET]"
+    # scion-sdk redacts every served tool result and a generated operation tool
+    # cannot declare a secret-bearing field, so the minted PAT is not served.
+    assert created["data"]["token"] == "[REDACTED_SECRET]"
     assert "dckr_pat_PLAINTEXT" not in json.dumps(listed)
 
 

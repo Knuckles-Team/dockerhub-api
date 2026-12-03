@@ -8,7 +8,16 @@ from unittest.mock import patch
 import httpx
 import pytest
 from fastmcp import Client
+from mcp.shared.exceptions import MCPError
 from scion_sdk.connector import build_server
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
+from scion_sdk.mcp import (  # noqa: F401  (import before httpx.Client is patched)
+    content,
+    parser,
+    secret_redaction,
+    server,
+    tool_surface,
+)
 
 pytestmark = pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R003")
 
@@ -75,10 +84,8 @@ def test_unconfirmed_call_sends_no_request(name, monkeypatch):
 
     async def _run():
         async with Client(mcp) as client:
-            refused = await client.call_tool(
-                name, DESTRUCTIVE_TOOLS[name], raise_on_error=False
-            )
-            assert refused.structured_content["cancelled"] is True
+            with pytest.raises(MCPError, match="approval_required"):
+                await client.call_tool(name, DESTRUCTIVE_TOOLS[name])
 
     asyncio.run(_run())
     assert requests == []
@@ -91,7 +98,9 @@ def test_confirmed_call_sends_one_request(monkeypatch):
     async def _run():
         async with Client(mcp) as client:
             await client.call_tool(
-                "dockerhub_delete_access_token", {"uuid": "u1", "confirm": True}
+                "dockerhub_delete_access_token",
+                {"uuid": "u1", "confirm": True},
+                meta={APPROVAL_META_KEY: "approval:1"},
             )
 
     asyncio.run(_run())

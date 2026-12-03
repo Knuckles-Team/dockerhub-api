@@ -14,10 +14,11 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 from medulla.generated.source_ingestion import SourceIngestionRequest
 
 from dockerhub_api.kg_ingest import (
+    CONTRACT,
     ingest_entities,
     ingest_repositories,
     ingest_tags,
@@ -29,6 +30,9 @@ class _FakeTransport:
 
     def __init__(self) -> None:
         self.requests: list[SourceIngestionRequest] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, _connector: str, _stream: str) -> Any:
         return SimpleNamespace(
