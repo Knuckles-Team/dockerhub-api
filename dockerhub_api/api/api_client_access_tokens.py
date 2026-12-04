@@ -14,12 +14,12 @@ from dockerhub_api.dockerhub_input_models import (
     AccessTokenModel,
     AccessTokenPatchModel,
 )
-from dockerhub_api.secret_sink import SecretSinkError
 from dockerhub_api.dockerhub_response_models import (
     AccessToken,
     AccessTokenPage,
     validate_lenient,
 )
+from dockerhub_api.secret_sink import SecretSinkError
 
 
 class DockerHubApiAccessTokens(DockerHubApiBase):

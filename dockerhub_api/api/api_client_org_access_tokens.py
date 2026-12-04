@@ -14,12 +14,12 @@ from dockerhub_api.dockerhub_input_models import (
     OrgAccessTokenModel,
     OrgAccessTokenPatchModel,
 )
-from dockerhub_api.secret_sink import SecretSinkError
 from dockerhub_api.dockerhub_response_models import (
     OrgAccessToken,
     OrgAccessTokenPage,
     validate_lenient,
 )
+from dockerhub_api.secret_sink import SecretSinkError
 
 
 class DockerHubApiOrgAccessTokens(DockerHubApiBase):
@@ -77,9 +77,7 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
             )
         except SecretSinkError:
             # Shown once; without a stored copy it is useless, so revoke it.
-            self._request(
-                "DELETE", f"/v2/orgs/{model.org}/access-tokens/{token_id}"
-            )
+            self._request("DELETE", f"/v2/orgs/{model.org}/access-tokens/{token_id}")
             raise
         expires = data.get("expires_at")
         return {
