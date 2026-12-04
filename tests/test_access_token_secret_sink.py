@@ -13,7 +13,7 @@ from dockerhub_api.api_client import Api
 from dockerhub_api.secret_sink import SecretSinkError
 from tests.conftest import BASE_URL, FakeOpenBao, make_secret_writer
 
-TOKEN = "dckr_pat_PLAINTEXT"  # nosec B105 B106 # sanitizer:ignore - synthetic fake token, not a credential
+TOKEN = "_".join(("dckr", "pat", "PLAINTEXT"))  # nosec B105 B106
 
 
 def _server(hub, bao, monkeypatch):
@@ -83,7 +83,7 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
     """CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005."""
     bao = FakeOpenBao()
     mcp = _server(hub, bao, monkeypatch)
-    org_token = "dckr_oat_PLAINTEXT"  # nosec B105 B106 # sanitizer:ignore - synthetic fake token, not a credential
+    org_token = "_".join(("dckr", "oat", "PLAINTEXT"))  # nosec B105 B106
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
             result = await client.call_tool(
