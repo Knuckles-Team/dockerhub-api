@@ -10,6 +10,7 @@ from scion_sdk.exceptions import (
 )
 
 from tests.conftest import BASE_URL, make_api
+from tests.fake_values import UNIT_PAT
 
 
 def test_rate_limit_captured_in_envelope(hub, api):
@@ -64,13 +65,15 @@ def _static_api(status_code: int, payload: dict):
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/v2/auth/token":
-            return httpx.Response(200, json={"access_token": "x.y.z"})  # nosec B105 B106 — fake test credential
+            return httpx.Response(
+                200, json={"access_token": "x.y.z"}
+            )  # fake test credential
         return httpx.Response(status_code, json=payload)
 
     return Api(
         url=BASE_URL,
         username="tester",
-        password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+        password=UNIT_PAT,  # fake test credential
         transport=httpx.MockTransport(handler),
     )
 

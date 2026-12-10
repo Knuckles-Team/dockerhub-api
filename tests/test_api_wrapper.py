@@ -2,8 +2,6 @@
 (CONCEPT:DH-OS.audit.core-wrapper-api-is): uniform envelope, bearer auth header, query params,
 and destructive gating at the facade level."""
 
-import pytest
-
 from dockerhub_api.api_client import Api
 
 

@@ -5,7 +5,6 @@ import json
 import pytest
 
 
-
 def test_get_org_settings(api):
     result = api.get_org_settings(org="acme")
     assert result["data"]["restricted_images"]["enabled"] is False
@@ -67,10 +66,7 @@ def test_update_member_role(hub, api):
 
 
 def test_remove_member_gated(api):
-    assert (
-        api.remove_org_member(org="acme", username="dev")["status_code"]
-        == 204
-    )
+    assert api.remove_org_member(org="acme", username="dev")["status_code"] == 204
 
 
 def test_list_invites(api):

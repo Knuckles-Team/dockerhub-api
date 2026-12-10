@@ -10,6 +10,7 @@ from fastmcp import Client
 
 import dockerhub_api.auth as hub_auth_module
 from tests.conftest import BASE_URL, make_registry_api, make_scout_api
+from tests.fake_values import UNIT_PAT
 
 EXPECTED_TOOLS = {
     "dockerhub_get_repositories",
@@ -40,7 +41,7 @@ def mcp_instance(hub, registry, scout, monkeypatch):
         api = Api(
             url=BASE_URL,
             username="tester",
-            password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            password=UNIT_PAT,  # fake test credential
             transport=httpx.MockTransport(hub.handler),
         )
         api.secret_writer = make_secret_writer(FakeOpenBao())
@@ -84,7 +85,9 @@ async def test_all_tools_registered(mcp_instance):
 
 
 async def test_get_repositories(mcp_instance):
-    payload = await _call(mcp_instance, "dockerhub_get_repositories", {"namespace": "acme"})
+    payload = await _call(
+        mcp_instance, "dockerhub_get_repositories", {"namespace": "acme"}
+    )
     assert payload["status_code"] == 200
     assert payload["data"]["results"][0]["name"] == "app"
     assert payload["rate_limit"]["limit"] == 180
@@ -94,7 +97,7 @@ async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
     minted = await _call(
         mcp_instance,
         "dockerhub_create_auth_token",
-        {"identifier": "tester", "secret": "dckr_pat_unit"},  # nosec B105 B106 — fake test credential
+        {"identifier": "tester", "secret": "dckr_pat_unit"},  # fake test credential
     )
     created = await _call(
         mcp_instance,
@@ -104,7 +107,9 @@ async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
     assert minted["data"]["access_token"] == "[REDACTED_SECRET]"
     # The minted PAT goes to OpenBao; the model gets a reference, not a redacted string.
-    assert created["secret_ref"].startswith("openbao://apps/dockerhub-mcp/access-tokens/")
+    assert created["secret_ref"].startswith(
+        "openbao://apps/dockerhub-mcp/access-tokens/"
+    )
     assert "token" not in created["data"]
     assert "dckr_pat_PLAINTEXT" not in json.dumps(listed)
 
@@ -122,8 +127,8 @@ def test_redact_secrets_helper():
     from dockerhub_api.mcp import REDACTED, redact_secrets
 
     data = {
-        "access_token": "abc",  # nosec B105 B106 — fake test credential
-        "nested": [{"password": "p", "token": "keepme"}],  # nosec B105 B106 — fake test credential
+        "access_token": "abc",  # fake test credential
+        "nested": [{"password": "p", "token": "keepme"}],  # fake test credential
         "ok": 1,
     }
     redacted = redact_secrets(data)

@@ -14,8 +14,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 from medulla.generated.source_ingestion import SourceIngestionRequest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from dockerhub_api.kg_ingest import (
     CONTRACT,

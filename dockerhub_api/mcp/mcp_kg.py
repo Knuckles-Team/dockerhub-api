@@ -26,7 +26,7 @@ def _fetch_repo_tags(client: Any, namespace: str, repo_name: str) -> list:
     """Best-effort tag fetch for one repository; ``[]`` on any failure."""
     try:
         envelope = client.get_repository_tags(namespace=namespace, repository=repo_name)
-    except Exception:  # noqa: BLE001 — best-effort tag enrichment
+    except Exception:  # best-effort tag enrichment
         return []
     return _envelope_results(envelope)
 

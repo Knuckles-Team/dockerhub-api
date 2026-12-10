@@ -1,7 +1,6 @@
 """Registry HTTP API v2 client: scoped-token auth, manifests, blobs, push."""
 
 import httpx
-import pytest
 
 from tests.conftest import (
     AMD64_DIGEST,
@@ -148,7 +147,6 @@ def test_401_rechallenge_refreshes_token():
     state = {"rejected": False, "mints": 0}
 
     def transport_handler(request: httpx.Request) -> httpx.Response:
-        host = request.url.path
         if request.url.host == "auth.docker.io":
             state["mints"] += 1
             token = f"tok-{state['mints']}"
