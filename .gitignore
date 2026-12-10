@@ -98,3 +98,6 @@ docker/debug.Dockerfile
 docker/*.compose.yml
 dockerhub_api/ontology/shapes/connector.shacl.ttl
 dockerhub_api/ontology/certification.json
+
+# computed, never committed
+specs/*/status.json

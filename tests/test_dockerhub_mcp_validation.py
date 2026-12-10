@@ -10,6 +10,7 @@ from fastmcp import Client
 
 import dockerhub_api.auth as hub_auth_module
 from tests.conftest import BASE_URL, make_registry_api, make_scout_api
+from tests.fake_values import UNIT_PAT
 
 EXPECTED_TOOLS = {
     "dockerhub_get_repositories",
@@ -40,7 +41,7 @@ def mcp_instance(hub, registry, scout, monkeypatch):
         api = Api(
             url=BASE_URL,
             username="tester",
-            password="dckr_pat_unit",  # fake test credential
+            password=UNIT_PAT,  # fake test credential
             transport=httpx.MockTransport(hub.handler),
         )
         api.secret_writer = make_secret_writer(FakeOpenBao())

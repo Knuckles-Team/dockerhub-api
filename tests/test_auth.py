@@ -8,6 +8,7 @@ from scion_sdk.exceptions import AuthError
 
 from dockerhub_api.auth import TokenManager, decode_jwt_claims, get_client
 from tests.conftest import BASE_URL, MockHub, make_api, make_jwt
+from tests.fake_values import UNIT_PAT, WRONG_VALUE
 
 
 def test_token_minted_once_and_cached(hub, api):
@@ -36,7 +37,7 @@ def test_requests_carry_bearer_header(hub, api):
 def test_token_manager_rejects_bad_credentials(hub):
     manager = TokenManager(
         identifier="tester",
-        secret="wrong-secret",  # fake test credential
+        secret=WRONG_VALUE,  # fake test credential
         url=BASE_URL,
         transport=httpx.MockTransport(hub.handler),
     )
@@ -47,7 +48,7 @@ def test_token_manager_rejects_bad_credentials(hub):
 def test_token_manager_invalidate_forces_remint(hub):
     manager = TokenManager(
         identifier="tester",
-        secret="dckr_pat_unit",  # fake test credential
+        secret=UNIT_PAT,  # fake test credential
         url=BASE_URL,
         transport=httpx.MockTransport(hub.handler),
     )
@@ -71,7 +72,7 @@ def test_decode_jwt_claims_tolerates_garbage():
 
 def test_create_auth_token_endpoint(api):
     result = api.create_auth_token(
-        identifier="tester", secret="dckr_pat_unit"
+        identifier="tester", secret=UNIT_PAT
     )  # fake test credential
     assert result["status_code"] == 200
     assert result["data"]["access_token"].count(".") == 2

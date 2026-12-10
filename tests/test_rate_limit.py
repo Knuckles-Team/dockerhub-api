@@ -10,6 +10,7 @@ from scion_sdk.exceptions import (
 )
 
 from tests.conftest import BASE_URL, make_api
+from tests.fake_values import UNIT_PAT
 
 
 def test_rate_limit_captured_in_envelope(hub, api):
@@ -72,7 +73,7 @@ def _static_api(status_code: int, payload: dict):
     return Api(
         url=BASE_URL,
         username="tester",
-        password="dckr_pat_unit",  # fake test credential
+        password=UNIT_PAT,  # fake test credential
         transport=httpx.MockTransport(handler),
     )
 

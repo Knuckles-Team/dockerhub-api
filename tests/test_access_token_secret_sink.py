@@ -12,6 +12,7 @@ import dockerhub_api.auth as hub_auth_module
 from dockerhub_api.api_client import Api
 from dockerhub_api.secret_sink import SecretSinkError
 from tests.conftest import BASE_URL, FakeOpenBao, make_secret_writer
+from tests.fake_values import UNIT_PAT
 
 TOKEN = "_".join(("dckr", "pat", "PLAINTEXT"))
 
@@ -21,7 +22,7 @@ def _server(hub, bao, monkeypatch):
         api = Api(
             url=BASE_URL,
             username="tester",
-            password="dckr_pat_unit",  # fake test credential
+            password=UNIT_PAT,  # fake test credential
             transport=httpx.MockTransport(hub.handler),
         )
         api.secret_writer = make_secret_writer(bao)

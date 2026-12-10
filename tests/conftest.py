@@ -13,6 +13,7 @@ import httpx
 import pytest
 
 from dockerhub_api.api_client import Api
+from tests.fake_values import UNIT_PAT
 
 BASE_URL = "https://hub.docker.com"
 
@@ -892,7 +893,7 @@ def make_registry_api(registry: MockRegistry, **overrides: Any):
         "url": REGISTRY_URL,
         "registry_token_manager": RegistryTokenManager(
             username="tester",
-            secret="dckr_pat_unit",  # fake test credential
+            secret=UNIT_PAT,  # fake test credential
             transport=transport,
         ),
         "transport": transport,
@@ -972,7 +973,7 @@ def make_scout_api(scout: MockScout, **overrides: Any):
         "url": SCOUT_URL,
         "token_manager": TokenManager(
             identifier="tester",
-            secret="dckr_pat_unit",  # fake test credential
+            secret=UNIT_PAT,  # fake test credential
             url=BASE_URL,
             transport=transport,
         ),

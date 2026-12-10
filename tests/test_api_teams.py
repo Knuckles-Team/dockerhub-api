@@ -5,7 +5,6 @@ import json
 import pytest
 
 
-
 def test_list_groups(hub, api):
     result = api.get_groups(org="acme", search="plat", page=1, page_size=10)
     assert result["data"]["results"][0]["name"] == "platform"
@@ -44,10 +43,7 @@ def test_update_group_requires_change(api):
 
 
 def test_delete_group_gated(api):
-    assert (
-        api.delete_group(org="acme", group_name="platform")["status_code"]
-        == 204
-    )
+    assert api.delete_group(org="acme", group_name="platform")["status_code"] == 204
 
 
 def test_group_members_roundtrip(hub, api):
@@ -57,8 +53,6 @@ def test_group_members_roundtrip(hub, api):
     added = api.add_group_member(org="acme", group_name="platform", member="dev")
     assert added["data"]["username"] == "dev"
 
-    removed = api.remove_group_member(
-        org="acme", group_name="platform", username="dev"
-    )
+    removed = api.remove_group_member(org="acme", group_name="platform", username="dev")
     assert removed["status_code"] == 204
     assert hub.requests[-1].url.path == "/v2/orgs/acme/groups/platform/members/dev"

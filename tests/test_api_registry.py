@@ -1,7 +1,6 @@
 """Registry HTTP API v2 client: scoped-token auth, manifests, blobs, push."""
 
 import httpx
-import pytest
 
 from tests.conftest import (
     AMD64_DIGEST,

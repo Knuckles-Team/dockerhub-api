@@ -12,8 +12,6 @@ def test_package_imports():
     assert callable(dockerhub_api.get_client)
 
 
-
-
 def test_mcp_server_help():
     result = subprocess.run(
         [sys.executable, "-m", "dockerhub_api.mcp_server", "--help"],
