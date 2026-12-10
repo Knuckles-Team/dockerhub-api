@@ -146,7 +146,7 @@ def test_401_rechallenge_refreshes_token():
     """A stale bearer triggers a WWW-Authenticate re-challenge and one retry."""
     state = {"rejected": False, "mints": 0}
 
-        host = request.url.path
+    def transport_handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "auth.docker.io":
             state["mints"] += 1
             token = f"tok-{state['mints']}"
@@ -176,7 +176,7 @@ def test_401_rechallenge_refreshes_token():
         )
 
     registry = MockRegistry()
-    registry.handler = transport_handler
+    registry.handler = transport_handler  # type: ignore[method-assign]
     api = make_registry_api(registry)
     result = api.list_tags("nginx")
     assert result["status_code"] == 200
