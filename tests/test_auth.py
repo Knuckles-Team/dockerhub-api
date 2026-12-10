@@ -8,7 +8,7 @@ from scion_sdk.exceptions import AuthError
 
 from dockerhub_api.auth import TokenManager, decode_jwt_claims, get_client
 from tests.conftest import BASE_URL, MockHub, make_api, make_jwt
-from tests.fake_values import UNIT_PAT, WRONG_VALUE
+from tests.fake_values import LOGIN_VALUE, UNIT_PAT, WRONG_VALUE
 
 
 def test_token_minted_once_and_cached(hub, api):
@@ -81,7 +81,7 @@ def test_create_auth_token_endpoint(api):
 def test_legacy_login_is_deprecated_but_works(api):
     with pytest.deprecated_call():
         result = api.login(
-            username="tester", password="hunter2"
+            username="tester", password=LOGIN_VALUE
         )  # fake test credential
     assert result["status_code"] == 200
     assert result["data"]["token"]
@@ -90,7 +90,7 @@ def test_legacy_login_is_deprecated_but_works(api):
 def test_legacy_login_surfaces_2fa_challenge(api):
     with pytest.deprecated_call():
         result = api.login(
-            username="totp-user", password="hunter2"
+            username="totp-user", password=LOGIN_VALUE
         )  # fake test credential
     assert result["status_code"] == 401
     assert result["data"]["login_2fa_token"] == "2fa-token-123"
@@ -197,7 +197,7 @@ def test_legacy_login_hard_failure_raises(hub):
 
     api = make_api(Failing())
     with pytest.deprecated_call(), pytest.raises(AuthError, match="account locked"):
-        api.login(username="tester", password="hunter2")  # fake test credential
+        api.login(username="tester", password=LOGIN_VALUE)  # fake test credential
 
 
 def test_official_hub_tool_env_names_take_precedence(monkeypatch):
