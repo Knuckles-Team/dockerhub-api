@@ -178,7 +178,7 @@ def test_401_rechallenge_refreshes_token():
         )
 
     registry = MockRegistry()
-    registry.handler = transport_handler  # type: ignore[method-assign]
+    registry.handler = transport_handler
     api = make_registry_api(registry)
     result = api.list_tags("nginx")
     assert result["status_code"] == 200

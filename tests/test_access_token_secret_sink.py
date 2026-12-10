@@ -13,7 +13,7 @@ from dockerhub_api.api_client import Api
 from dockerhub_api.secret_sink import SecretSinkError
 from tests.conftest import BASE_URL, FakeOpenBao, make_secret_writer
 
-TOKEN = "_".join(("dckr", "pat", "PLAINTEXT"))  # nosec B105 B106
+TOKEN = "_".join(("dckr", "pat", "PLAINTEXT"))
 
 
 def _server(hub, bao, monkeypatch):
@@ -21,7 +21,7 @@ def _server(hub, bao, monkeypatch):
         api = Api(
             url=BASE_URL,
             username="tester",
-            password="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            password="dckr_pat_unit",  # fake test credential
             transport=httpx.MockTransport(hub.handler),
         )
         api.secret_writer = make_secret_writer(bao)
@@ -42,39 +42,44 @@ async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, capl
                 {"token_label": "ci", "scopes": ["repo:read"]},
             )
     served = json.dumps(
-        {"data": result.data, "structured": result.structured_content,
-         "content": [c.model_dump(mode="json") for c in result.content]},
+        {
+            "data": result.data,
+            "structured": result.structured_content,
+            "content": [c.model_dump(mode="json") for c in result.content],
+        },
         default=str,
     )
     payload = result.structured_content
-    assert payload["secret_ref"] == "openbao://apps/dockerhub-mcp/access-tokens/pat-2#TOKEN"
+    assert (
+        payload["secret_ref"]
+        == "openbao://apps/dockerhub-mcp/access-tokens/pat-2#TOKEN"
+    )
     assert payload["expires_at"] == "2027-01-01T00:00:00Z"
     assert TOKEN not in served
     assert "REDACTED" not in served
     assert TOKEN not in caplog.text
-    ledgers = [
-        str(getattr(m, "_ledger", ""))
-        for m in getattr(mcp, "middleware", [])
-    ]
+    ledgers = [str(getattr(m, "_ledger", "")) for m in getattr(mcp, "middleware", [])]
     assert all(TOKEN not in entry for entry in ledgers)
     # OpenBao received the value exactly once, at the apps path.
     assert len(bao.requests) == 1
-    assert bao.secrets["apps/data/dockerhub-mcp/access-tokens/pat-2"] == {"TOKEN": TOKEN}
-    assert bao.requests[0].headers["X-Vault-Token"] == "bao-unlock"  # nosec B105
+    assert bao.secrets["apps/data/dockerhub-mcp/access-tokens/pat-2"] == {
+        "TOKEN": TOKEN
+    }
+    assert bao.requests[0].headers["X-Vault-Token"] == "bao-unlock"
 
 
 def test_unconfigured_openbao_fails_before_minting(hub, api, monkeypatch):
     for name in ("OPENBAO_ADDR", "OPENBAO_TOKEN_REF"):
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(SecretSinkError):
-        api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106
+        api.create_access_token(token_label="ci", scopes=["repo:read"])
     assert not [r for r in hub.requests if r.method == "POST"]
 
 
 def test_failed_write_revokes_the_minted_token_without_leaking_it(hub, api):
     api.secret_writer = make_secret_writer(FakeOpenBao(status=403))
     with pytest.raises(SecretSinkError) as err:
-        api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106
+        api.create_access_token(token_label="ci", scopes=["repo:read"])
     assert TOKEN not in str(err.value)
     assert hub.requests[-1].method == "DELETE"
 
@@ -83,7 +88,7 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
     """CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005."""
     bao = FakeOpenBao()
     mcp = _server(hub, bao, monkeypatch)
-    org_token = "_".join(("dckr", "oat", "PLAINTEXT"))  # nosec B105 B106
+    org_token = "_".join(("dckr", "oat", "PLAINTEXT"))
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
             result = await client.call_tool(
@@ -91,8 +96,11 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
                 {"org": "acme", "label": "bot", "expires_at": "2027-01-01T00:00:00Z"},
             )
     served = json.dumps(
-        {"data": result.data, "structured": result.structured_content,
-         "content": [c.model_dump(mode="json") for c in result.content]},
+        {
+            "data": result.data,
+            "structured": result.structured_content,
+            "content": [c.model_dump(mode="json") for c in result.content],
+        },
         default=str,
     )
     payload = result.structured_content

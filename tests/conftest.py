@@ -151,7 +151,10 @@ class MockHub:
             if body.get("username") == "totp-user":
                 return self._json(
                     401,
-                    {"detail": "OTP required", "login_2fa_token": "2fa-token-123"},  # nosec B105 B106 — fake test credential
+                    {
+                        "detail": "OTP required",
+                        "login_2fa_token": "2fa-token-123",
+                    },  # fake test credential
                 )
             return self._json(200, {"token": make_jwt(exp=time.time() + 600)})
         if path == "/v2/users/2fa-login" and method == "POST":
@@ -172,7 +175,7 @@ class MockHub:
                         "results": [
                             {
                                 "uuid": "pat-1",
-                                "token_label": "ci",  # nosec B105 B106 — fake test credential
+                                "token_label": "ci",  # fake test credential
                                 "scopes": ["repo:read"],
                                 "is_active": True,
                             }
@@ -184,7 +187,7 @@ class MockHub:
                     201,
                     {
                         "uuid": "pat-2",
-                        "token": "dckr_pat_PLAINTEXT",  # nosec B105 B106 — fake test credential
+                        "token": "dckr_pat_PLAINTEXT",  # fake test credential
                         "token_label": body.get("token_label"),
                         "scopes": body.get("scopes"),
                         "is_active": True,
@@ -197,7 +200,11 @@ class MockHub:
             if method == "GET":
                 return self._json(
                     200,
-                    {"uuid": uuid, "token_label": "ci", "is_active": True},  # nosec B105 B106 — fake test credential
+                    {
+                        "uuid": uuid,
+                        "token_label": "ci",
+                        "is_active": True,
+                    },  # fake test credential
                 )
             if method == "PATCH":
                 return self._json(200, {"uuid": uuid, **body})
@@ -217,7 +224,11 @@ class MockHub:
             if method == "POST":
                 return self._json(
                     201,
-                    {"id": "oat-2", "token": "dckr_oat_PLAINTEXT", **body},  # nosec B105 B106 — fake test credential
+                    {
+                        "id": "oat-2",
+                        "token": "dckr_oat_PLAINTEXT",
+                        **body,
+                    },  # fake test credential
                 )
         match = re.fullmatch(r"/v2/orgs/([^/]+)/access-tokens/([^/]+)", path)
         if match:
@@ -471,7 +482,9 @@ class MockHub:
         if method != "GET":
             return None
         rid = match.group(1)
-        return self._json(200, {"id": rid, "name": rid}, content_type=self._SCIM_CONTENT_TYPE)
+        return self._json(
+            200, {"id": rid, "name": rid}, content_type=self._SCIM_CONTENT_TYPE
+        )
 
     def _scim_schemas(self, match, method, params, body):
         if method != "GET":
@@ -520,7 +533,9 @@ class MockHub:
             )
         if method == "PUT":
             return self._json(
-                200, {"id": match.group(1), **body}, content_type=self._SCIM_CONTENT_TYPE
+                200,
+                {"id": match.group(1), **body},
+                content_type=self._SCIM_CONTENT_TYPE,
             )
         return None
 
@@ -580,7 +595,7 @@ def make_api(hub: MockHub, **overrides: Any) -> Api:
     options: dict[str, Any] = {
         "url": BASE_URL,
         "username": "tester",
-        "password": "dckr_pat_unit",  # nosec B105 B106 — fake test credential
+        "password": "dckr_pat_unit",  # fake test credential
         "transport": httpx.MockTransport(hub.handler),
     }
     options.update(overrides)
@@ -825,7 +840,8 @@ class MockRegistry:
     def _registry_blob_upload_chunk(self, match, method, request):
         if method == "PATCH":
             return httpx.Response(
-                202, headers=self._headers({"Location": match.string, "Range": "0-1023"})
+                202,
+                headers=self._headers({"Location": match.string, "Range": "0-1023"}),
             )
         if method == "PUT":
             return httpx.Response(
@@ -876,7 +892,7 @@ def make_registry_api(registry: MockRegistry, **overrides: Any):
         "url": REGISTRY_URL,
         "registry_token_manager": RegistryTokenManager(
             username="tester",
-            secret="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            secret="dckr_pat_unit",  # fake test credential
             transport=transport,
         ),
         "transport": transport,
@@ -956,7 +972,7 @@ def make_scout_api(scout: MockScout, **overrides: Any):
         "url": SCOUT_URL,
         "token_manager": TokenManager(
             identifier="tester",
-            secret="dckr_pat_unit",  # nosec B105 B106 — fake test credential
+            secret="dckr_pat_unit",  # fake test credential
             url=BASE_URL,
             transport=transport,
         ),
@@ -998,6 +1014,6 @@ def make_secret_writer(bao: FakeOpenBao):
 
     return OpenBaoSecretWriter(
         "https://bao.test",
-        "bao-unlock",  # nosec B105 B106 — fake test credential
+        "bao-unlock",  # fake test credential
         transport=httpx.MockTransport(bao.handler),
     )

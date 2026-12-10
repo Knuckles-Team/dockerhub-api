@@ -18,7 +18,7 @@ from scion_sdk.credentials.resolver import EnvironmentCredentialResolver
 
 #: Connector folder under the apps mount.
 CONNECTOR_PATH = "dockerhub-mcp"
-SECRET_FIELD = "TOKEN"  # nosec B105 — field name, not a credential
+SECRET_FIELD = "TOKEN"  # field name, not a credential
 
 
 class SecretSinkError(RuntimeError):

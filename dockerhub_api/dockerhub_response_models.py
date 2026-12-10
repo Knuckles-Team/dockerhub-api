@@ -70,7 +70,7 @@ class AccessToken(HubModel):
 
 class AccessTokenPage(Page):
     active_count: int | None = None
-    results: list[AccessToken] | None = None  # type: ignore[assignment]
+    results: list[AccessToken] | None = None
 
 
 class OrgAccessToken(HubModel):
@@ -91,7 +91,7 @@ class OrgAccessToken(HubModel):
 
 
 class OrgAccessTokenPage(Page):
-    results: list[OrgAccessToken] | None = None  # type: ignore[assignment]
+    results: list[OrgAccessToken] | None = None
 
 
 class AuditLogEvent(HubModel):
@@ -149,7 +149,7 @@ class Repository(HubModel):
 
 
 class RepositoryPage(Page):
-    results: list[Repository] | None = None  # type: ignore[assignment]
+    results: list[Repository] | None = None
 
 
 class TagImage(HubModel):
@@ -182,7 +182,7 @@ class Tag(HubModel):
 
 
 class TagPage(Page):
-    results: list[Tag] | None = None  # type: ignore[assignment]
+    results: list[Tag] | None = None
 
 
 class ImmutableTagsSettings(HubModel):
@@ -225,7 +225,7 @@ class OrgMember(HubModel):
 
 
 class OrgMemberPage(Page):
-    results: list[OrgMember] | None = None  # type: ignore[assignment]
+    results: list[OrgMember] | None = None
 
 
 class Invite(HubModel):
@@ -243,7 +243,7 @@ class Invite(HubModel):
 
 class InvitePage(Page):
     data: list[Invite] | None = None
-    results: list[Invite] | None = None  # type: ignore[assignment]
+    results: list[Invite] | None = None
 
 
 class BulkInviteResult(HubModel):
@@ -268,7 +268,7 @@ class Group(HubModel):
 
 
 class GroupPage(Page):
-    results: list[Group] | None = None  # type: ignore[assignment]
+    results: list[Group] | None = None
 
 
 class ScimName(HubModel):
@@ -438,5 +438,5 @@ def validate_lenient(model: type[BaseModel], data: Any) -> Any:
         return None
     try:
         return model.model_validate(data).model_dump(mode="json", exclude_none=True)
-    except Exception:  # pragma: no cover - lenient by design
+    except Exception:  # lenient by design
         return data

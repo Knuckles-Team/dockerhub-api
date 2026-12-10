@@ -5,7 +5,6 @@ import json
 import pytest
 
 
-
 def test_list_pats_pagination(hub, api):
     result = api.get_access_tokens(page=1, page_size=10)
     assert result["data"]["results"][0]["uuid"] == "pat-1"
@@ -17,18 +16,22 @@ def test_create_pat_scopes(hub, api):
 
     bao = FakeOpenBao()
     api.secret_writer = make_secret_writer(bao)
-    result = api.create_access_token(token_label="ci", scopes=["repo:read"])  # nosec B105 B106 — fake test credential
+    result = api.create_access_token(
+        token_label="ci", scopes=["repo:read"]
+    )  # fake test credential
     assert result["status_code"] == 201
     assert "dckr_pat_PLAINTEXT" not in json.dumps(result)
     assert json.loads(hub.requests[-1].content) == {
-        "token_label": "ci",  # nosec B105 B106 — fake test credential
+        "token_label": "ci",  # fake test credential
         "scopes": ["repo:read"],
     }
 
 
 def test_create_pat_rejects_invalid_scope(api):
     with pytest.raises(ValueError, match="Invalid PAT scopes"):
-        api.create_access_token(token_label="ci", scopes=["repo:everything"])  # nosec B105 B106 — fake test credential
+        api.create_access_token(
+            token_label="ci", scopes=["repo:everything"]
+        )  # fake test credential
 
 
 def test_get_and_update_pat(hub, api):
@@ -87,14 +90,18 @@ def test_create_oat_rejects_bad_resource_type(api):
 def test_get_update_oat(hub, api):
     assert (
         api.get_org_access_token(org="acme", token_id="oat-1")["data"]["id"] == "oat-1"
-    )  # nosec B105 B106 — fake test credential
-    result = api.update_org_access_token(org="acme", token_id="oat-1", is_active=False)  # nosec B105 B106 — fake test credential
+    )  # fake test credential
+    result = api.update_org_access_token(
+        org="acme", token_id="oat-1", is_active=False
+    )  # fake test credential
     assert result["data"]["is_active"] is False
 
 
 def test_delete_oat_gated(api, hub):
     assert (
-        api.delete_org_access_token(org="acme", token_id="oat-1")[  # nosec B105 B106 — fake test credential
+        api.delete_org_access_token(
+            org="acme", token_id="oat-1"
+        )[  # fake test credential
             "status_code"
         ]
         == 204
