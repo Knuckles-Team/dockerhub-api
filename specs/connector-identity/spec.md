@@ -1,5 +1,7 @@
 # CONN-DOCKERHUB-API-CONNECTOR-IDENTITY — The connector is filed under its fleet name
 
+Part: conn.infra.dockerhub-api — dockerhub-api
+
 Owner: dockerhub-api. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R071`, `PIPE-GATES-R010`.
 
 ## Purpose and user stories
