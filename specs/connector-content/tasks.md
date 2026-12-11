@@ -9,3 +9,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T003 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R003 Destructive operations use the SDK's one declaration and guard.
 - [x] T004 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004 The minted access token is stored in OpenBao and never served.
 - [x] T005 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005 The minted organization access token is stored in OpenBao and never served.
+- [x] T006 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R006 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
