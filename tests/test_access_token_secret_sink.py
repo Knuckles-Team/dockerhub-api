@@ -33,6 +33,7 @@ def _server(hub, bao, monkeypatch):
     return build_server("dockerhub_api", command_args=[])[1]
 
 
+@pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004")
 async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
     bao = FakeOpenBao()
     mcp = _server(hub, bao, monkeypatch)
@@ -85,6 +86,7 @@ def test_failed_write_revokes_the_minted_token_without_leaking_it(hub, api):
     assert hub.requests[-1].method == "DELETE"
 
 
+@pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005")
 async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
     """CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005."""
     bao = FakeOpenBao()
