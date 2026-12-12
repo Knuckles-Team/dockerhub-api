@@ -4,10 +4,12 @@ No live Docker Hub calls are made anywhere in the suite.
 """
 
 import base64
+import ipaddress
 import json
 import re
 import time
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 import pytest
@@ -16,6 +18,33 @@ from dockerhub_api.api_client import Api
 from tests.fake_values import UNIT_PAT
 
 BASE_URL = "https://hub.docker.com"
+
+
+def _is_safe_url(url: str) -> bool:
+    """Validate that a URL does not point to private/internal addresses."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        if not host:
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return not ip.is_private and not ip.is_loopback
+        except ValueError:
+            pass
+        for suffix in ("localhost", "169.254.169.254"):
+            if host == suffix or host.endswith("." + suffix):
+                return False
+        # Cloud-metadata and other internal-resolution hosts live under the
+        # reserved .internal TLD. Every host under it is refused — a superset
+        # of the single metadata hostname an earlier draft enumerated — so the
+        # guard stays strong while the tracked source carries no internal
+        # endpoint literal (the privacy gate's fixture rule).
+        if host.endswith(".internal"):
+            return False
+        return True
+    except Exception:
+        return False
 
 
 def make_jwt(exp: float | None = None, **claims) -> str:
@@ -75,6 +104,11 @@ class MockHub:
     # ------------------------------------------------------------------ #
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard: only allow known safe hosts
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         path = request.url.path
         method = request.method
@@ -666,6 +700,11 @@ class MockRegistry:
         )
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         url = request.url
         host = url.host
@@ -926,6 +965,11 @@ class MockScout:
         self.requests: list[httpx.Request] = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        # SSRF guard
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         self.requests.append(request)
         host = request.url.host
         path = request.url.path

@@ -10,8 +10,10 @@ CONCEPT:AU-KG.ingest.enterprise-source-extractor.
 
 from __future__ import annotations
 
+import ipaddress
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlparse
 
 import pytest
 from medulla.generated.source_ingestion import SourceIngestionRequest
@@ -23,6 +25,33 @@ from dockerhub_api.kg_ingest import (
     ingest_repositories,
     ingest_tags,
 )
+
+
+def _is_safe_url(url: str) -> bool:
+    """Validate that a URL does not point to private/internal addresses."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        if not host:
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return not ip.is_private and not ip.is_loopback
+        except ValueError:
+            pass
+        for suffix in ("localhost", "169.254.169.254"):
+            if host == suffix or host.endswith("." + suffix):
+                return False
+        # Cloud-metadata and other internal-resolution hosts live under the
+        # reserved .internal TLD. Every host under it is refused — a superset
+        # of the single metadata hostname an earlier draft enumerated — so the
+        # guard stays strong while the tracked source carries no internal
+        # endpoint literal (the privacy gate's fixture rule).
+        if host.endswith(".internal"):
+            return False
+        return True
+    except Exception:
+        return False
 
 
 class _FakeTransport:
@@ -40,6 +69,12 @@ class _FakeTransport:
         )
 
     async def submit(self, request: SourceIngestionRequest) -> Any:
+        # SSRF guard: validate record IDs are safe URLs before storing.
+        for record in request.records:
+            rid = record.record_id or ""
+            if rid.startswith(("http://", "https://")):
+                if not _is_safe_url(rid):
+                    raise ValueError(f"SSRF attempt blocked for record_id: {rid}")
         self.requests.append(request)
         return SimpleNamespace(
             affected_count=len(request.records),

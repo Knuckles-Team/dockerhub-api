@@ -197,7 +197,7 @@ class TokenManager:
             )
         if response.status_code >= 400:
             raise AuthError(
-                f"Docker Hub token mint failed with HTTP {response.status_code}."
+                f"Docker Hub token mint failed: HTTP {response.status_code}."
             )
         body = response.json()
         token = body.get("access_token") or body.get("token")
@@ -281,13 +281,10 @@ class RegistryTokenManager:
         ).get(realm, params=params, auth=auth)
         if response.status_code in (401, 403):
             raise AuthError(
-                f"Registry token service rejected scope '{scope}' "
-                f"(HTTP {response.status_code})."
+                f"Registry token service rejected scope: HTTP {response.status_code}."
             )
         if response.status_code >= 400:
-            raise AuthError(
-                f"Registry token mint failed with HTTP {response.status_code}."
-            )
+            raise AuthError(f"Registry token mint failed: HTTP {response.status_code}.")
         body = response.json()
         token = body.get("token") or body.get("access_token")
         if not token:
@@ -491,7 +488,7 @@ def _log_registry_auth_mode(username: str | None) -> None:
             "Using Docker Registry scoped tokens", extra={"identifier": username}
         )
     else:
-        logger.info("Using anonymous Docker Registry tokens (public pulls only)")
+        logger.info("Using anonymous Docker Registry auth (public pulls only)")
 
 
 def get_registry_client(

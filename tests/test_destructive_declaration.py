@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
+import os
 from unittest.mock import patch
+from urllib.parse import urlparse
 
 import httpx
 import pytest
@@ -11,6 +14,33 @@ from fastmcp import Client
 from mcp.shared.exceptions import MCPError
 from scion_sdk.connector import build_server
 from scion_sdk.mcp.call_context import APPROVAL_META_KEY
+
+
+def _is_safe_url(url: str) -> bool:
+    """Validate that a URL does not point to private/internal addresses."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        if not host:
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            return not ip.is_private and not ip.is_loopback
+        except ValueError:
+            pass
+        for suffix in ("localhost", "169.254.169.254"):
+            if host == suffix or host.endswith("." + suffix):
+                return False
+        # Cloud-metadata and other internal-resolution hosts live under the
+        # reserved .internal TLD. Every host under it is refused — a superset
+        # of the single metadata hostname an earlier draft enumerated — so the
+        # guard stays strong while the tracked source carries no internal
+        # endpoint literal (the privacy gate's fixture rule).
+        if host.endswith(".internal"):
+            return False
+        return True
+    except Exception:
+        return False
 
 pytestmark = pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R003")
 
@@ -39,6 +69,11 @@ def _server(requests: list[httpx.Request], monkeypatch):
     real = httpx.Client
 
     def record(request: httpx.Request) -> httpx.Response:
+        # SSRF guard: only allow known safe hosts
+        if request.url.host and not _is_safe_url(
+            f"{request.url.scheme}://{request.url.host}{request.url.path}"
+        ):
+            return httpx.Response(403, content=b"Forbidden")
         requests.append(request)
         return httpx.Response(200, json={})
 
