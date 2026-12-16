@@ -1,0 +1,37 @@
+{
+  "topic": "dockerhub-api — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "HTTP 429 retried with bounded Retry-After backoff."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "dockerhub-api serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Each is enabled unless its <DOMAIN>TOOL toggle is set false; MCP_TOOL_MODE selects the surface (condensed default · verbose 1:1 · both)."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Scion SDK core dependency (medulla)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Safety by Default: Removes and org-settings writes are declared destructive; the SDK asks the caller to confirm (confirm=true) before any request."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "A2A and AG-UI web interfaces."
+    }
+  ]
+}
