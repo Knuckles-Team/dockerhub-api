@@ -11,3 +11,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T005 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005 The minted organization access token is stored in OpenBao and never served.
 - [x] T006 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R006 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
 - [ ] T007 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R007 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T008 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008 Commit the narration source (docs/video/script.json + scene.json) and the scene content digest record.
+- [ ] T009 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009 Bind the contract test, embed the video by release asset URL in README.md and keep the digest record in step with the sources.
