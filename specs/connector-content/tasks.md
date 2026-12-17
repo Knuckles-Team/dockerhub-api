@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T005 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005 The minted organization access token is stored in OpenBao and never served.
 - [x] T006 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R006 Run on the scion-sdk the connector declares: bind the installed-version test.
 - [ ] T007 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R007 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T008 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008 The connector declares what it provides to the core.
