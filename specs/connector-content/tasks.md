@@ -15,3 +15,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T009 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009 Docker Hub organization administrator agent.
 - [ ] T010 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010 Docker Hub release engineer agent.
 - [ ] T011 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011 Docker Hub security analyst agent.
+- [ ] T012 [US1] CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R012 Every hand-written tool states its effect: read, write or destructive.
