@@ -962,5 +962,13 @@ ROLES: tuple[BusinessRole, ...] = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "dockerhub_check_repository": "read",
+    "dockerhub_check_repository_tag": "read",
+    "dockerhub_check_repository_tags": "read",
+    "dockerhub_create_access_token": "destructive",
+    "dockerhub_create_org_access_token": "destructive",
     "dockerhub_ingest_repositories": "write",
+    "dockerhub_registry_check_blob": "read",
+    "dockerhub_registry_check_manifest": "read",
+    "dockerhub_registry_inspect": "read",
 }

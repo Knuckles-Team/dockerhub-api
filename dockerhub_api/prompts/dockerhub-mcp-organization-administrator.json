@@ -168,7 +168,9 @@
         "dockerhub_remove_org_member",
         "dockerhub_update_org_member",
         "dockerhub_update_org_settings",
-        "dockerhub_resend_invite"
+        "dockerhub_resend_invite",
+        "dockerhub_create_access_token",
+        "dockerhub_create_org_access_token"
       ],
       "never": [
         "Remove the last owner of the organization.",

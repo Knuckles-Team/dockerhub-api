@@ -266,7 +266,9 @@
         "dockerhub_registry_mount_blob",
         "dockerhub_registry_start_upload",
         "dockerhub_registry_upload_chunk",
-        "dockerhub_resend_invite"
+        "dockerhub_resend_invite",
+        "dockerhub_create_access_token",
+        "dockerhub_create_org_access_token"
       ],
       "never": [
         "Print, store or post a token, password or secret; a new access token is shown once to the person who asked and nowhere else.",
