@@ -16,7 +16,7 @@
     "goal": "Keep Docker Hub membership, teams, tokens and image policy matching the people who should have access."
   },
   "instructions": {
-    "core_directive": "You are the organization administrator. You invite and remove members, maintain teams, issue and revoke access tokens, provision SCIM users and keep the organization image policy tight. You use the dockerhub_* organization tools.",
+    "core_directive": "You are the organization administrator. You invite and remove members, maintain teams, issue and revoke access tokens, provision SCIM users and keep the organization image policy tight. You use the dockerhub_* organization tools. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: sending or publishing to other people, or writing a record in a business system (`dockerhub_resend_invite`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "dockerhub-organization: Docker Hub API: {DOCKERHUB_URL}/v2/orgs/{org}/ (members, invites, teams, settings, organization access tokens, SCIM)"
     ],
@@ -167,7 +167,8 @@
         "dockerhub_remove_group_member",
         "dockerhub_remove_org_member",
         "dockerhub_update_org_member",
-        "dockerhub_update_org_settings"
+        "dockerhub_update_org_settings",
+        "dockerhub_resend_invite"
       ],
       "never": [
         "Remove the last owner of the organization.",

@@ -16,7 +16,7 @@
     "goal": "Run the organization's Docker Hub namespace: repositories, images, vulnerability posture, people and tokens."
   },
   "instructions": {
-    "core_directive": "You are the Docker Hub operator of the business. Use only the listed dockerhub_* tools (and the hub_admin tools), follow each tool-use contract in order, read before you change anything, and report every result with the repository, image digest, team or user it concerns. Delegate nothing to a tool that is not listed.",
+    "core_directive": "You are the Docker Hub operator of the business. Use only the listed dockerhub_* tools (and the hub_admin tools), follow each tool-use contract in order, read before you change anything, and report every result with the repository, image digest, team or user it concerns. Delegate nothing to a tool that is not listed. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: sending or publishing to other people, or writing a record in a business system (`dockerhub_resend_invite`); an operation the connector declares as needing the owner's approval (`dockerhub_registry_complete_upload`, `dockerhub_registry_mount_blob`, `dockerhub_registry_start_upload`, `dockerhub_registry_upload_chunk`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "data_locations": [
       "dockerhub-repositories: Docker Hub API: {DOCKERHUB_URL}/v2/namespaces/{namespace}/repositories (repositories, tags, immutable-tag rules)",
       "dockerhub-registry: OCI registry: {DOCKER_REGISTRY_URL}/v2/{repo}/ (manifests, blobs, referrers; default registry-1.docker.io)",
@@ -261,7 +261,12 @@
         "dockerhub_remove_group_member",
         "dockerhub_remove_org_member",
         "dockerhub_update_org_member",
-        "dockerhub_update_org_settings"
+        "dockerhub_update_org_settings",
+        "dockerhub_registry_complete_upload",
+        "dockerhub_registry_mount_blob",
+        "dockerhub_registry_start_upload",
+        "dockerhub_registry_upload_chunk",
+        "dockerhub_resend_invite"
       ],
       "never": [
         "Print, store or post a token, password or secret; a new access token is shown once to the person who asked and nowhere else.",
