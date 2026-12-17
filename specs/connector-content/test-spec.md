@@ -11,6 +11,10 @@ Governing spec: [spec.md](spec.md).
 - `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`: planned proof `tests/test_access_contracts.py::test_repository_and_tag_contracts`. Expected: The ttl parses into two contracts whose operations name registered tools and whose columns equal ontology property local names.. Refusal: A contract naming an unregistered tool or a column absent from dockerhub.ttl fails the test..
 | T-004 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` | `tests/test_access_token_secret_sink.py::test_minted_token_goes_to_openbao_not_the_model` | The result holds `secret_ref` and `expires_at`; the token value appears in no tool result, call ledger entry or log record. |
 | T-005 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` | `tests/test_access_token_secret_sink.py::test_minted_org_token_goes_to_openbao_not_the_model` | The result holds `secret_ref` and `expires_at`; the token value appears in no tool result, call ledger entry or log record. |
+| T-006 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `dockerhub-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `dockerhub-mcp-organization-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `dockerhub-mcp-release-engineer` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `dockerhub-mcp-security-analyst` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 

@@ -42,6 +42,10 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - **FR-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **FR-004**: The minted access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
 - **FR-005**: The minted organization access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
+- **FR-006**: Docker Hub operator agent. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`.
+- **FR-007**: Docker Hub organization administrator agent. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009`.
+- **FR-008**: Docker Hub release engineer agent. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010`.
+- **FR-009**: Docker Hub security analyst agent. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011`.
 
 ## Success Criteria
 
@@ -49,6 +53,10 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - **SC-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **SC-004**: The result holds `secret_ref` and `expires_at`, never the token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
 - **SC-005**: The result holds `secret_ref` and `expires_at`, never the organization token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
+- **SC-006**: The prompt `dockerhub-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`.
+- **SC-007**: The prompt `dockerhub-mcp-organization-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009`.
+- **SC-008**: The prompt `dockerhub-mcp-release-engineer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010`.
+- **SC-009**: The prompt `dockerhub-mcp-security-analyst` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011`.
 
 ## Assumptions
 
@@ -63,3 +71,7 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 | FR-002 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
+| FR-009 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |

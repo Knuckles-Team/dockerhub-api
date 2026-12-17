@@ -55,6 +55,10 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 1. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R001`: console_script dockerhub-mcp (scion_sdk.cli:serve L18) -> installed_connectors -> dockerhub_api/__init__.py::connector (L115) -> scion_sdk._connector_serve.build_server (L39), which serves the packaged skills, ontology and prompts.
 2. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`: arbora fleet.call -> dockerhub_create_access_token -> dockerhub_api/api/api_client_access_tokens.py::create_access_token -> dockerhub_api/secret_sink.py::OpenBaoSecretWriter.write.
 3. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`: arbora fleet.call -> dockerhub_create_org_access_token -> dockerhub_api/api/api_client_org_access_tokens.py::create_org_access_token -> dockerhub_api/secret_sink.py::OpenBaoSecretWriter.write.
+4. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `dockerhub_api/prompts/dockerhub-mcp-operator.json` served by the SDK from the package.
+5. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `dockerhub_api/prompts/dockerhub-mcp-organization-administrator.json` served by the SDK from the package.
+6. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `dockerhub_api/prompts/dockerhub-mcp-release-engineer.json` served by the SDK from the package.
+7. `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `dockerhub_api/prompts/dockerhub-mcp-security-analyst.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
