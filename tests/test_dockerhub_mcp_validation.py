@@ -7,7 +7,6 @@ import sys
 import httpx
 import pytest
 from fastmcp import Client
-from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 import dockerhub_api.auth as hub_auth_module
 from tests.conftest import BASE_URL, make_registry_api, make_scout_api
@@ -94,17 +93,24 @@ async def test_get_repositories(mcp_instance):
     assert payload["rate_limit"]["limit"] == 180
 
 
-async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
+async def test_auth_jwt_and_minted_pat_are_redacted_on_create(
+    mcp_instance, approval_verifier
+):
     minted = await _call(
         mcp_instance,
         "dockerhub_create_auth_token",
         {"identifier": "tester", "secret": "dckr_pat_unit"},  # fake test credential
     )
+    mint = {"token_label": "ci", "scopes": ["repo:read"]}
     created = await _call(
         mcp_instance,
         "dockerhub_create_access_token",
-        {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
-        meta={APPROVAL_META_KEY: "approval:1"},
+        {**mint, "confirm": True},
+        meta={
+            "arbora/approval_ref": approval_verifier.issue(
+                "dockerhub_create_access_token", mint
+            )
+        },
     )
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
     assert minted["data"]["access_token"] == "[REDACTED_SECRET]"

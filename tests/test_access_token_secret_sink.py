@@ -7,7 +7,6 @@ import httpx
 import pytest
 from fastmcp import Client
 from mcp.shared.exceptions import MCPError
-from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 from scion_sdk.connector import build_server
 
 import dockerhub_api.auth as hub_auth_module
@@ -36,7 +35,9 @@ def _server(hub, bao, monkeypatch):
 
 
 @pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004")
-async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
+async def test_minted_token_goes_to_openbao_not_the_model(
+    hub, monkeypatch, caplog, approval_verifier
+):
     bao = FakeOpenBao()
     mcp = _server(hub, bao, monkeypatch)
     with caplog.at_level(logging.DEBUG):
@@ -47,10 +48,14 @@ async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, capl
                     {"token_label": "ci", "scopes": ["repo:read"]},
                 )
             assert not bao.requests
+            arguments = {"token_label": "ci", "scopes": ["repo:read"]}
+            reference = approval_verifier.issue(
+                "dockerhub_create_access_token", arguments
+            )
             result = await client.call_tool(
                 "dockerhub_create_access_token",
-                {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
-                meta={APPROVAL_META_KEY: "approval:1"},
+                {**arguments, "confirm": True},
+                meta={"arbora/approval_ref": reference},
             )
     served = json.dumps(
         {
@@ -96,7 +101,9 @@ def test_failed_write_revokes_the_minted_token_without_leaking_it(hub, api):
 
 
 @pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005")
-async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, caplog):
+async def test_minted_org_token_goes_to_openbao_not_the_model(
+    hub, monkeypatch, caplog, approval_verifier
+):
     """CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005."""
     bao = FakeOpenBao()
     mcp = _server(hub, bao, monkeypatch)
@@ -111,10 +118,13 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
             with pytest.raises(MCPError, match="approval_required"):
                 await client.call_tool("dockerhub_create_org_access_token", args)
             assert not bao.requests
+            reference = approval_verifier.issue(
+                "dockerhub_create_org_access_token", args
+            )
             result = await client.call_tool(
                 "dockerhub_create_org_access_token",
                 {**args, "confirm": True},
-                meta={APPROVAL_META_KEY: "approval:1"},
+                meta={"arbora/approval_ref": reference},
             )
     served = json.dumps(
         {

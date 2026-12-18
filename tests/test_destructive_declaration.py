@@ -13,7 +13,6 @@ import pytest
 from fastmcp import Client
 from mcp.shared.exceptions import MCPError
 from scion_sdk.connector import build_server
-from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 
 def _is_safe_url(url: str) -> bool:
@@ -41,6 +40,7 @@ def _is_safe_url(url: str) -> bool:
         return True
     except Exception:
         return False
+
 
 pytestmark = pytest.mark.spec("CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R003")
 
@@ -119,17 +119,53 @@ def test_unconfirmed_call_sends_no_request(name, monkeypatch):
     assert requests == []
 
 
-def test_confirmed_call_sends_one_request(monkeypatch):
+def test_confirmed_call_sends_one_request(monkeypatch, approval_verifier):
     requests: list[httpx.Request] = []
     mcp = _server(requests, monkeypatch)
+    tool, arguments = "dockerhub_delete_access_token", {"uuid": "u1"}
+    reference = approval_verifier.issue(tool, arguments)
 
     async def _run():
         async with Client(mcp) as client:
             await client.call_tool(
-                "dockerhub_delete_access_token",
-                {"uuid": "u1", "confirm": True},
-                meta={APPROVAL_META_KEY: "approval:1"},
+                tool,
+                {**arguments, "confirm": True},
+                meta={"arbora/approval_ref": reference},
             )
+
+    asyncio.run(_run())
+    assert [r.method for r in requests] == ["DELETE"]
+
+
+def test_an_approval_is_bound_to_its_call_and_spent_once(
+    monkeypatch, approval_verifier
+):
+    requests: list[httpx.Request] = []
+    mcp = _server(requests, monkeypatch)
+    tool = "dockerhub_delete_access_token"
+    other = approval_verifier.issue(tool, {"uuid": "other"})
+    reference = approval_verifier.issue(tool, {"uuid": "u1"})
+
+    async def _run():
+        async with Client(mcp) as client:
+            with pytest.raises(MCPError, match="approval_unbound"):
+                await client.call_tool(
+                    tool,
+                    {"uuid": "u1", "confirm": True},
+                    meta={"arbora/approval_ref": other},
+                )
+            assert requests == []
+            await client.call_tool(
+                tool,
+                {"uuid": "u1", "confirm": True},
+                meta={"arbora/approval_ref": reference},
+            )
+            with pytest.raises(MCPError, match="approval_spent"):
+                await client.call_tool(
+                    tool,
+                    {"uuid": "u1", "confirm": True},
+                    meta={"arbora/approval_ref": reference},
+                )
 
     asyncio.run(_run())
     assert [r.method for r in requests] == ["DELETE"]
