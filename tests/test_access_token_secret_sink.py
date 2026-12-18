@@ -6,6 +6,8 @@ import logging
 import httpx
 import pytest
 from fastmcp import Client
+from mcp.shared.exceptions import MCPError
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 from scion_sdk.connector import build_server
 
 import dockerhub_api.auth as hub_auth_module
@@ -39,9 +41,16 @@ async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, capl
     mcp = _server(hub, bao, monkeypatch)
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
+            with pytest.raises(MCPError, match="approval_required"):
+                await client.call_tool(
+                    "dockerhub_create_access_token",
+                    {"token_label": "ci", "scopes": ["repo:read"]},
+                )
+            assert not bao.requests
             result = await client.call_tool(
                 "dockerhub_create_access_token",
-                {"token_label": "ci", "scopes": ["repo:read"]},
+                {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
+                meta={APPROVAL_META_KEY: "approval:1"},
             )
     served = json.dumps(
         {
@@ -94,9 +103,18 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
     org_token = "_".join(("dckr", "oat", "PLAINTEXT"))
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
+            args = {
+                "org": "acme",
+                "label": "bot",
+                "expires_at": "2027-01-01T00:00:00Z",
+            }
+            with pytest.raises(MCPError, match="approval_required"):
+                await client.call_tool("dockerhub_create_org_access_token", args)
+            assert not bao.requests
             result = await client.call_tool(
                 "dockerhub_create_org_access_token",
-                {"org": "acme", "label": "bot", "expires_at": "2027-01-01T00:00:00Z"},
+                {**args, "confirm": True},
+                meta={APPROVAL_META_KEY: "approval:1"},
             )
     served = json.dumps(
         {

@@ -38,6 +38,7 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgAccessTokenPage, envelope["data"])
         return envelope
 
+    @destructive_operation
     def create_org_access_token(
         self,
         org: str,

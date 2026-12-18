@@ -36,6 +36,7 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(AccessTokenPage, envelope["data"])
         return envelope
 
+    @destructive_operation
     def create_access_token(
         self, token_label: str, scopes: list[str]
     ) -> dict[str, Any]:

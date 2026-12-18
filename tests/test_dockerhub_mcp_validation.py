@@ -7,6 +7,7 @@ import sys
 import httpx
 import pytest
 from fastmcp import Client
+from scion_sdk.mcp.call_context import APPROVAL_META_KEY
 
 import dockerhub_api.auth as hub_auth_module
 from tests.conftest import BASE_URL, make_registry_api, make_scout_api
@@ -70,9 +71,9 @@ def tool_payload(result):
     return json.loads(result.content[0].text)
 
 
-async def _call(mcp, name, args):
+async def _call(mcp, name, args, meta=None):
     async with Client(mcp) as client:
-        return tool_payload(await client.call_tool(name, args))
+        return tool_payload(await client.call_tool(name, args, meta=meta))
 
 
 async def test_all_tools_registered(mcp_instance):
@@ -102,7 +103,8 @@ async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
     created = await _call(
         mcp_instance,
         "dockerhub_create_access_token",
-        {"token_label": "ci", "scopes": ["repo:read"]},
+        {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
+        meta={APPROVAL_META_KEY: "approval:1"},
     )
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
     assert minted["data"]["access_token"] == "[REDACTED_SECRET]"
