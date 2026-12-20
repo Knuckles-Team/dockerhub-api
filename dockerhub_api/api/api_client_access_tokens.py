@@ -36,6 +36,8 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(AccessTokenPage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST) that also
+    # mints a credential — declared destructive, served destructive and gated.
     def create_access_token(
         self, token_label: str, scopes: list[str]
     ) -> dict[str, Any]:
@@ -81,6 +83,8 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(AccessToken, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PATCH);
+    # declared destructive, served destructive and gated.
     def update_access_token(
         self,
         uuid: str,
@@ -97,6 +101,8 @@ class DockerHubApiAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(AccessToken, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def delete_access_token(self, uuid: str) -> dict[str, Any]:
         """Delete a personal access token. Destructive — gated."""

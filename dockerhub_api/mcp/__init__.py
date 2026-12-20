@@ -78,6 +78,7 @@ HANDLED_ERRORS = (
 )
 
 
+from dockerhub_api.mcp.hand_served import register_hand_served_tools
 from dockerhub_api.mcp.mcp_admin import register_admin_tools
 from dockerhub_api.mcp.mcp_kg import register_kg_tools
 
@@ -91,5 +92,6 @@ __all__ = [
     "get_scout_client",
     "redact_secrets",
     "register_admin_tools",
+    "register_hand_served_tools",
     "register_kg_tools",
 ]

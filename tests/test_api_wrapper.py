@@ -33,7 +33,7 @@ def test_facade_composes_all_domain_mixins():
         "get_access_tokens",
         "get_org_access_tokens",
         "get_audit_logs",
-        "get_org_settings",
+        "_get_org_settings",
         "get_repositories",
         "get_groups",
         "get_scim_users",

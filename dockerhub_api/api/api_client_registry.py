@@ -98,6 +98,8 @@ class RegistryApi(RegistryApiBase):
         }
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def put_manifest(
         self,
@@ -117,6 +119,8 @@ class RegistryApi(RegistryApiBase):
             content_type=media_type,
         )
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def delete_manifest(self, repo: str, reference: str) -> dict[str, Any]:
         """``DELETE /v2/{repo}/manifests/{digest}`` — delete a tag/manifest (gated).
@@ -134,7 +138,14 @@ class RegistryApi(RegistryApiBase):
 
     # ------------------------------- blobs ------------------------------- #
 
-    def get_blob(self, repo: str, digest: str) -> dict[str, Any]:
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: value-bearing — a blob
+    # can be any registry payload (a config blob, an attestation, a layer),
+    # which can hold a secret-capable value. Privatized so the hand-registered
+    # tool dockerhub_registry_get_blob serves it destructive behind the
+    # confirmation gate and returns the real content (the generated surface
+    # can never serve a GET-verb method destructive).
+    @destructive_operation
+    def _get_blob(self, repo: str, digest: str) -> dict[str, Any]:
         """``GET /v2/{repo}/blobs/{digest}`` — fetch a blob (config/attestation)."""
         return self._registry_request("GET", repo, f"/blobs/{digest}")
 
@@ -142,6 +153,8 @@ class RegistryApi(RegistryApiBase):
         """``HEAD /v2/{repo}/blobs/{digest}`` — blob existence check."""
         return self._registry_exists(repo, f"/blobs/{digest}")
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def delete_blob(self, repo: str, digest: str) -> dict[str, Any]:
         """``DELETE /v2/{repo}/blobs/{digest}`` — delete a blob (gated).
@@ -236,7 +249,7 @@ class RegistryApi(RegistryApiBase):
             config_digest = config.get("digest")
             os_name = arch = variant = None
             if config_digest:
-                blob = self.get_blob(repo, config_digest)
+                blob = self._get_blob(repo, config_digest)
                 if isinstance(blob["data"], dict):
                     os_name = blob["data"].get("os")
                     arch = blob["data"].get("architecture")
@@ -254,7 +267,14 @@ class RegistryApi(RegistryApiBase):
         envelope["data"] = {"platforms": platforms}
         return envelope
 
-    def get_config(self, repo: str, reference: str) -> dict[str, Any]:
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: value-bearing — the
+    # resolved image config's Env and Labels are free-form and can hold a
+    # secret-capable value, and the payload cannot be closed into fixed
+    # fields. Privatized so the hand-registered tool
+    # dockerhub_registry_get_config serves it destructive behind the
+    # confirmation gate and returns the real content.
+    @destructive_operation
+    def _get_config(self, repo: str, reference: str) -> dict[str, Any]:
         """Fetch the resolved image's config blob (architecture/os/env/history)."""
         manifest, _digest = self._resolve_image_manifest(repo, reference)
         config = manifest.get("config") or {}
@@ -266,11 +286,17 @@ class RegistryApi(RegistryApiBase):
                 "rate_limit": dict(self.rate_limit),
                 "headers": {},
             }
-        envelope = self.get_blob(repo, config_digest)
+        envelope = self._get_blob(repo, config_digest)
         envelope["data"] = validate_lenient(ImageConfig, envelope["data"])
         return envelope
 
-    def inspect(
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: value-bearing — with
+    # include_config the summary embeds the image config, whose Env and Labels
+    # can hold a secret-capable value. Privatized so the hand-registered tool
+    # dockerhub_registry_inspect serves it destructive behind the confirmation
+    # gate and returns the real content.
+    @destructive_operation
+    def _inspect(
         self, repo: str, reference: str, include_config: bool = False
     ) -> dict[str, Any]:
         """``docker buildx imagetools inspect``-style summary of a reference."""
@@ -284,7 +310,7 @@ class RegistryApi(RegistryApiBase):
             "platforms": platforms_env["data"].get("platforms", []),
         }
         if include_config:
-            config_env = self.get_config(repo, reference)
+            config_env = self._get_config(repo, reference)
             data["config"] = config_env["data"]
         return {
             "status_code": 200,
@@ -295,6 +321,8 @@ class RegistryApi(RegistryApiBase):
 
     # ------------------------------- push -------------------------------- #
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def start_upload(self, repo: str) -> dict[str, Any]:
         """``POST /v2/{repo}/blobs/uploads/`` — open a blob upload session (gated)."""
@@ -302,6 +330,8 @@ class RegistryApi(RegistryApiBase):
             "POST", repo, "/blobs/uploads/", scope_actions="pull,push"
         )
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def upload_chunk(
         self,
@@ -322,6 +352,8 @@ class RegistryApi(RegistryApiBase):
             extra_headers=extra,
         )
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def complete_upload(
         self,
@@ -341,6 +373,8 @@ class RegistryApi(RegistryApiBase):
             content_type=OCTET_STREAM,
         )
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write; declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def mount_blob(self, repo: str, digest: str, from_repo: str) -> dict[str, Any]:
         """``POST /v2/{repo}/blobs/uploads/?mount=&from=`` — cross-repo mount (gated)."""

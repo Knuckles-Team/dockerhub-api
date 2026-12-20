@@ -1,8 +1,11 @@
 """Repository and tag endpoints (``/v2/namespaces/{ns}/repositories``).
 
 CONCEPT:DH-OS.audit.core-wrapper-api-is — core wrapper. Repository creation is the primary
-provisioning use case (creating image repos for releases) and is therefore
-*not* destructive-gated.
+provisioning use case (creating image repos for releases); every write the module sends
+(POST/PATCH) carries the explicit destructive declaration of
+``CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`` and is served destructive and gated, and
+``verify_immutable_tags`` — a POST even though its name says verify — is a write by its
+declared verb.
 """
 
 from typing import Any
@@ -57,6 +60,8 @@ class DockerHubApiRepositories(DockerHubApiBase):
         envelope["data"] = validate_lenient(RepositoryPage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST);
+    # declared destructive, served destructive and gated.
     def create_repository(
         self,
         namespace: str,
@@ -152,6 +157,8 @@ class DockerHubApiRepositories(DockerHubApiBase):
 
     # --------------------------- immutable tags --------------------------- #
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PATCH);
+    # declared destructive, served destructive and gated.
     def update_immutable_tags(
         self,
         namespace: str,
@@ -172,6 +179,10 @@ class DockerHubApiRepositories(DockerHubApiBase):
         envelope["data"] = validate_lenient(ImmutableTagsSettings, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write by its declared
+    # verb (POST) even though its name says verify — declared destructive,
+    # served destructive and gated. Nothing about this connector proves the
+    # upstream verify call changes nothing, so it does not stay a read.
     def verify_immutable_tags(
         self,
         namespace: str,
@@ -194,6 +205,8 @@ class DockerHubApiRepositories(DockerHubApiBase):
 
     # -------------------------- team permissions -------------------------- #
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST);
+    # declared destructive, served destructive and gated.
     def assign_repository_group(
         self,
         namespace: str,

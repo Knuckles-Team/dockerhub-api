@@ -70,9 +70,16 @@ def tool_payload(result):
     return json.loads(result.content[0].text)
 
 
-async def _call(mcp, name, args):
+async def _call(mcp, name, args, *, confirmed=False):
     async with Client(mcp) as client:
-        return tool_payload(await client.call_tool(name, args))
+        meta = (
+            {"arbora/approval_ref": "test-approval"}
+            if confirmed
+            else None
+        )
+        return tool_payload(
+            await client.call_tool(name, args, meta=meta)
+        )
 
 
 async def test_all_tools_registered(mcp_instance):
@@ -81,7 +88,7 @@ async def test_all_tools_registered(mcp_instance):
     names = {tool.name for tool in tools}
     assert EXPECTED_TOOLS <= names
     for tool in (t for t in tools if "ingest" not in t.name):
-        assert set(tool.inputSchema.get("properties", {})) != {"params_json"}
+        assert set(tool.input_schema.get("properties", {})) != {"params_json"}
 
 
 async def test_get_repositories(mcp_instance):
@@ -94,15 +101,20 @@ async def test_get_repositories(mcp_instance):
 
 
 async def test_auth_jwt_and_minted_pat_are_redacted_on_create(mcp_instance):
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: creating tokens is a
+    # declared write, so the call carries the approval receipt and the
+    # explicit confirmation the destructive gate asks for.
     minted = await _call(
         mcp_instance,
         "dockerhub_create_auth_token",
-        {"identifier": "tester", "secret": "dckr_pat_unit"},  # fake test credential
+        {"identifier": "tester", "secret": "dckr_pat_unit", "confirm": True},
+        confirmed=True,
     )
     created = await _call(
         mcp_instance,
         "dockerhub_create_access_token",
-        {"token_label": "ci", "scopes": ["repo:read"]},
+        {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
+        confirmed=True,
     )
     listed = await _call(mcp_instance, "dockerhub_get_access_tokens", {})
     assert minted["data"]["access_token"] == "[REDACTED_SECRET]"
@@ -140,10 +152,13 @@ def test_redact_secrets_helper():
 
 async def test_registry_operations(mcp_instance):
     tags = await _call(mcp_instance, "dockerhub_registry_list_tags", {"repo": "nginx"})
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: inspect is value-bearing,
+    # so the call carries the approval receipt and the explicit confirmation.
     inspected = await _call(
         mcp_instance,
         "dockerhub_registry_inspect",
-        {"repo": "nginx", "reference": "latest"},
+        {"repo": "nginx", "reference": "latest", "confirm": True},
+        confirmed=True,
     )
     assert tags["data"]["tags"] == ["latest", "1.0", "1.1"]
     assert len(inspected["data"]["platforms"]) == 2
@@ -174,5 +189,5 @@ async def test_org_and_teams_operations(mcp_instance):
 async def test_destructive_operations_are_annotated(mcp_instance):
     async with Client(mcp_instance) as client:
         tools = {t.name: t for t in await client.list_tools()}
-    assert tools["dockerhub_delete_group"].annotations.destructiveHint is True
-    assert tools["dockerhub_get_repositories"].annotations.readOnlyHint is True
+    assert tools["dockerhub_delete_group"].annotations.destructive_hint is True
+    assert tools["dockerhub_get_repositories"].annotations.read_only_hint is True

@@ -41,7 +41,19 @@ def _enrich_repos_with_tags(client: Any, namespace: str, repos: list) -> None:
 
 
 def register_kg_tools(mcp: FastMCP):
-    @mcp.tool(tags={"kg"})
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a provably clean read of
+    # the vendor API — it lists repositories and tags over GET and never
+    # mutates Docker Hub; the knowledge-graph upserts are the agent's own
+    # store and the tool's whole purpose. Served read-only.
+    @mcp.tool(
+        tags={"kg"},
+        annotations={
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+    )
     async def dockerhub_ingest_repositories(
         namespace: str = Field(
             description="Docker Hub namespace (user or organization)."

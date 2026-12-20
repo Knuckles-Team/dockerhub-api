@@ -6,7 +6,7 @@ import pytest
 
 
 def test_get_org_settings(api):
-    result = api.get_org_settings(org="acme")
+    result = api._get_org_settings(org="acme")
     assert result["data"]["restricted_images"]["enabled"] is False
 
 

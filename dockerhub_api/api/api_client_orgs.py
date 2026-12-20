@@ -33,12 +33,19 @@ class DockerHubApiOrgs(DockerHubApiBase):
 
     # ----------------------------- settings ----------------------------- #
 
-    def get_org_settings(self, org: str) -> dict[str, Any]:
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a configuration read.
+    # Privatized so the hand-registered tool dockerhub_get_org_settings
+    # serves it with the closed named model OrgSettingsView (the generated
+    # surface can carry no closed output model); the served tool stays
+    # read-only.
+    def _get_org_settings(self, org: str) -> dict[str, Any]:
         """Get an organization's settings (restricted images policy)."""
         envelope = self._request("GET", f"/v2/orgs/{org}/settings")
         envelope["data"] = validate_lenient(OrgSettings, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PUT); declared
+    # destructive, served destructive and gated.
     @destructive_operation
     def update_org_settings(
         self,
@@ -95,6 +102,8 @@ class DockerHubApiOrgs(DockerHubApiBase):
         """Export the member list as CSV (``GET /members/export``)."""
         return self._request("GET", f"/v2/orgs/{org}/members/export", accept="text/csv")
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PUT);
+    # declared destructive, served destructive and gated.
     def update_org_member(self, org: str, username: str, role: str) -> dict[str, Any]:
         """Set a member's org role (``owner``, ``editor``, or ``member``)."""
         model = OrgMemberUpdateModel(org=org, username=username, role=role)
@@ -106,6 +115,8 @@ class DockerHubApiOrgs(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgMember, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def remove_org_member(self, org: str, username: str) -> dict[str, Any]:
         """Remove a member from the organization. Destructive — gated."""
@@ -120,17 +131,24 @@ class DockerHubApiOrgs(DockerHubApiBase):
         envelope["data"] = validate_lenient(InvitePage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def delete_invite(self, invite_id: str) -> dict[str, Any]:
         """Cancel an invite. Destructive — gated."""
         model = InviteModel(invite_id=invite_id)
         return self._request("DELETE", f"/v2/invites/{model.invite_id}")
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PATCH);
+    # declared destructive, served destructive and gated.
     def resend_invite(self, invite_id: str) -> dict[str, Any]:
         """Resend an invite (``PATCH /v2/invites/{id}/resend``)."""
         model = InviteModel(invite_id=invite_id)
         return self._request("PATCH", f"/v2/invites/{model.invite_id}/resend")
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST); declared
+    # destructive, served destructive and gated. A dry_run call changes
+    # nothing, so the SDK lets it through without confirmation.
     def bulk_invite(
         self,
         org: str,

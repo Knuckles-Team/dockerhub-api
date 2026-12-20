@@ -47,7 +47,12 @@ class DockerHubApiScim(DockerHubApiBase):
 
     # ----------------------------- discovery ----------------------------- #
 
-    def get_scim_service_provider_config(self) -> dict[str, Any]:
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a configuration read.
+    # Privatized so the hand-registered tool
+    # dockerhub_get_scim_service_provider_config serves it with the closed
+    # named model ScimServiceProviderConfigView (the generated surface can
+    # carry no closed output model); the served tool stays read-only.
+    def _get_scim_service_provider_config(self) -> dict[str, Any]:
         """Get the SCIM ServiceProviderConfig."""
         envelope = self._scim_request("GET", f"{SCIM_BASE}/ServiceProviderConfig")
         envelope["data"] = validate_lenient(ScimServiceProviderConfig, envelope["data"])
@@ -101,6 +106,8 @@ class DockerHubApiScim(DockerHubApiBase):
         envelope["data"] = validate_lenient(ScimListResponse, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST);
+    # declared destructive, served destructive and gated.
     def create_scim_user(
         self,
         user_name: str,
@@ -128,6 +135,8 @@ class DockerHubApiScim(DockerHubApiBase):
         envelope["data"] = validate_lenient(ScimUser, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PUT);
+    # declared destructive, served destructive and gated.
     def replace_scim_user(
         self,
         user_id: str,
