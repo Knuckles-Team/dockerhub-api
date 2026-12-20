@@ -11,11 +11,13 @@ Governing spec: [spec.md](spec.md).
 - `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`: planned proof `tests/test_access_contracts.py::test_repository_and_tag_contracts`. Expected: The ttl parses into two contracts whose operations name registered tools and whose columns equal ontology property local names.. Refusal: A contract naming an unregistered tool or a column absent from dockerhub.ttl fails the test..
 | T-004 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` | `tests/test_access_token_secret_sink.py::test_minted_token_goes_to_openbao_not_the_model` | The result holds `secret_ref` and `expires_at`; the token value appears in no tool result, call ledger entry or log record. |
 | T-005 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` | `tests/test_access_token_secret_sink.py::test_minted_org_token_goes_to_openbao_not_the_model` | The result holds `secret_ref` and `expires_at`; the token value appears in no tool result, call ledger entry or log record. |
+| T-008 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` | `tests/test_served_effects.py::test_every_served_tool_matches_the_effect_table` | Every served tool matches the explicit tool-to-effect table over ALL served tools; every destructive tool's Api method passes `is_declared_destructive`; the configuration reads serve closed named models with exactly their allowlisted fields; a fake upstream payload with an extra secret-like field is DROPPED; a write or value-bearing call is refused without confirmation. |
 
 ## Row test entries
 
 - `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R006`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
 - `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R007`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical` (planned): the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
+- `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`: `tests/test_served_effects.py::test_every_served_tool_matches_the_effect_table` — the explicit tool-to-effect table equals the served surface exactly, every destructive tool's Api method carries the explicit `@destructive_operation` declaration, the configuration reads serve closed named models with exactly their allowlisted fields and no secret-shaped field name, a runtime-minted extra upstream field is DROPPED by every modeled tool, and a write or value-bearing call is refused without confirmation.
 
 
 ## Failure modes

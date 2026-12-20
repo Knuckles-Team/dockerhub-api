@@ -59,3 +59,15 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 none. The cited owner rows are library capabilities the connector calls in process; spec.md names them.
+
+## Amendments
+
+- 2026-12-19 — `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` (security wave S1): closed output models
+  for the configuration reads and explicit effects for every served tool. One declared mechanism
+  (`dockerhub_api/effects.py`: per-method verb table + `apply()` at package import) declares every
+  write-verb method destructive through the SDK declaration; the two flagged configuration reads and
+  the organization-settings read serve closed named allowlist models as hand-registered tools
+  (`dockerhub_api/closed_views.py`, `dockerhub_api/mcp/hand_served.py`); the value-bearing registry
+  reads that cannot be closed (`get_config`, `inspect` with config, `get_blob`) are hand-registered
+  destructive behind the confirmation gate and return the real content. Proving test
+  `tests/test_served_effects.py::test_every_served_tool_matches_the_effect_table`.

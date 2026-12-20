@@ -28,6 +28,7 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 2. **Given** the connector is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` (declare access contracts for the competency reads of dockerhub-api) is exercised, **Then** declare access contracts for the competency reads of dockerhub-api.
 3. **Given** OpenBao is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` is exercised, **Then** the result holds `secret_ref` and `expires_at` and never the token value.
 4. **Given** OpenBao is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` is exercised, **Then** the result holds `secret_ref` and `expires_at` and never the organization token value.
+5. **Given** the connector is configured, **When** the behaviour of row `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` (closed output models and explicit effects) is exercised, **Then** every served tool matches the explicit tool-to-effect table, the configuration reads serve closed named models that drop a new upstream secret-like field, and every write and value-bearing tool is explicitly declared destructive and refused without confirmation.
 
 ### Edge Cases
 
@@ -35,6 +36,7 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` is not met, its proving test fails: declare access contracts for the competency reads of dockerhub-api.
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` is not met, its proving test fails: The minted access token is stored in OpenBao and never served.
 - If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` is not met, its proving test fails: The minted organization access token is stored in OpenBao and never served.
+- If `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` is not met, its proving test fails: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive.
 
 ## Requirements
 
@@ -42,6 +44,7 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - **FR-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **FR-004**: The minted access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
 - **FR-005**: The minted organization access token is stored in OpenBao and never served. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
+- **FR-008**: Every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`.
 
 ## Success Criteria
 
@@ -49,6 +52,7 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - **SC-002**: Declare access contracts for the competency reads of dockerhub-api. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002`.
 - **SC-004**: The result holds `secret_ref` and `expires_at`, never the token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004`.
 - **SC-005**: The result holds `secret_ref` and `expires_at`, never the organization token. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005`.
+- **SC-008**: Every served tool matches the explicit tool-to-effect table over ALL served tools; the configuration reads serve closed named models with exactly their allowlisted fields; a fake upstream payload with an extra secret-like field is DROPPED; a write or value-bearing call is refused without confirmation. Rows: `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008`.
 
 ## Assumptions
 
@@ -63,3 +67,4 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 | FR-002 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
