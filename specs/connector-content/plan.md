@@ -6,6 +6,18 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 `pyproject.toml` declares `dockerhub-mcp` as the connector identity. `create_mcp_server` resolves the packaged content of `dockerhub_api` from it.
 
+### Amendments
+
+- 2026-12-19 — `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` (security wave S1): closed output models
+  for the configuration reads and explicit effects for every served tool. One declared mechanism
+  (`dockerhub_api/effects.py`: per-method verb table + `apply()` at package import) declares every
+  write-verb method destructive through the SDK declaration; the two flagged configuration reads and
+  the organization-settings read serve closed named allowlist models as hand-registered tools
+  (`dockerhub_api/closed_views.py`, `dockerhub_api/mcp/hand_served.py`); the value-bearing registry
+  reads that cannot be closed (`get_config`, `inspect` with config, `get_blob`) are hand-registered
+  destructive behind the confirmation gate and return the real content. Proving test
+  `tests/test_served_effects.py::test_every_served_tool_matches_the_effect_table`.
+
 ## Technical Context
 
 - **Language/Version**: Python 3.14 (floor 3.12)
@@ -73,15 +85,3 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 - PIPE-GATES-R014.17 -> CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R007: the connector-surface audit's declaration reader reads the package aggregator in dockerhub_api/connector_contracts.py; the contract document is contracts/surface-aggregator-read.md. The other cited owner rows are library capabilities the connector calls in process; spec.md names them.
-
-### Amendments
-
-- 2026-12-19 — `CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008` (security wave S1): closed output models
-  for the configuration reads and explicit effects for every served tool. One declared mechanism
-  (`dockerhub_api/effects.py`: per-method verb table + `apply()` at package import) declares every
-  write-verb method destructive through the SDK declaration; the two flagged configuration reads and
-  the organization-settings read serve closed named allowlist models as hand-registered tools
-  (`dockerhub_api/closed_views.py`, `dockerhub_api/mcp/hand_served.py`); the value-bearing registry
-  reads that cannot be closed (`get_config`, `inspect` with config, `get_blob`) are hand-registered
-  destructive behind the confirmation gate and return the real content. Proving test
-  `tests/test_served_effects.py::test_every_served_tool_matches_the_effect_table`.
