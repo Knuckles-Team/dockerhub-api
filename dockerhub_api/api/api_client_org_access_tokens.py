@@ -38,6 +38,8 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgAccessTokenPage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST) that also
+    # mints a credential — declared destructive, served destructive and gated.
     def create_org_access_token(
         self,
         org: str,
@@ -104,6 +106,8 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgAccessToken, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PATCH);
+    # declared destructive, served destructive and gated.
     def update_org_access_token(
         self,
         org: str,
@@ -128,6 +132,8 @@ class DockerHubApiOrgAccessTokens(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgAccessToken, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def delete_org_access_token(self, org: str, token_id: str) -> dict[str, Any]:
         """Delete an organization access token. Destructive — gated."""

@@ -17,7 +17,10 @@ def register_admin_tools(mcp: FastMCP):
     @mcp.tool(
         tags={"admin"},
         annotations={
+            # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: an explicit
+            # read-only, non-destructive effect.
             "readOnlyHint": True,
+            "destructiveHint": False,
             "idempotentHint": True,
             "openWorldHint": False,
         },
@@ -36,7 +39,10 @@ def register_admin_tools(mcp: FastMCP):
     @mcp.tool(
         tags={"admin"},
         annotations={
+            # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: an explicit
+            # read-only, non-destructive effect.
             "readOnlyHint": True,
+            "destructiveHint": False,
             "idempotentHint": True,
             "openWorldHint": False,
         },

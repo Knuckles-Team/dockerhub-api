@@ -45,6 +45,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(GroupPage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST);
+    # declared destructive, served destructive and gated.
     def create_group(
         self, org: str, name: str, description: str | None = None
     ) -> dict[str, Any]:
@@ -65,6 +67,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(Group, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PUT);
+    # declared destructive, served destructive and gated.
     def update_group(
         self,
         org: str,
@@ -82,6 +86,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(Group, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (PATCH);
+    # declared destructive, served destructive and gated.
     def patch_group(
         self,
         org: str,
@@ -101,6 +107,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(Group, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def delete_group(self, org: str, group_name: str) -> dict[str, Any]:
         """Delete a group. Destructive — gated."""
@@ -135,6 +143,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgMemberPage, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST);
+    # declared destructive, served destructive and gated.
     def add_group_member(
         self, org: str, group_name: str, member: str
     ) -> dict[str, Any]:
@@ -148,6 +158,8 @@ class DockerHubApiGroups(DockerHubApiBase):
         envelope["data"] = validate_lenient(OrgMember, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (DELETE);
+    # declared destructive, served destructive and gated.
     @destructive_operation
     def remove_group_member(
         self, org: str, group_name: str, username: str

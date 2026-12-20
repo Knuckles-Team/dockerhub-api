@@ -39,9 +39,13 @@ async def test_minted_token_goes_to_openbao_not_the_model(hub, monkeypatch, capl
     mcp = _server(hub, bao, monkeypatch)
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
+            # CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: the write is
+            # declared destructive, so the call carries the approval receipt
+            # and the explicit confirmation.
             result = await client.call_tool(
                 "dockerhub_create_access_token",
-                {"token_label": "ci", "scopes": ["repo:read"]},
+                {"token_label": "ci", "scopes": ["repo:read"], "confirm": True},
+                meta={"arbora/approval_ref": "test-approval"},
             )
     served = json.dumps(
         {
@@ -94,9 +98,18 @@ async def test_minted_org_token_goes_to_openbao_not_the_model(hub, monkeypatch, 
     org_token = "_".join(("dckr", "oat", "PLAINTEXT"))
     with caplog.at_level(logging.DEBUG):
         async with Client(mcp) as client:
+            # CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: the write is
+            # declared destructive, so the call carries the approval receipt
+            # and the explicit confirmation.
             result = await client.call_tool(
                 "dockerhub_create_org_access_token",
-                {"org": "acme", "label": "bot", "expires_at": "2027-01-01T00:00:00Z"},
+                {
+                    "org": "acme",
+                    "label": "bot",
+                    "expires_at": "2027-01-01T00:00:00Z",
+                    "confirm": True,
+                },
+                meta={"arbora/approval_ref": "test-approval"},
             )
     served = json.dumps(
         {

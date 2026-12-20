@@ -42,7 +42,7 @@ def test_scim_rejects_bad_sort_order(api):
 
 
 def test_scim_service_provider_config(api):
-    result = api.get_scim_service_provider_config()
+    result = api._get_scim_service_provider_config()
     assert result["data"]["filter"]["supported"] is True
 
 

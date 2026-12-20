@@ -131,3 +131,11 @@ connector = Connector(
     ),
     result_coercer=redact_secrets,
 )
+
+# Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: the one effect mechanism,
+# applied once at package import so every served method carries its declared
+# HTTP verb and every write-verb method the explicit destructive declaration
+# before the surface is registered.
+from dockerhub_api.effects import apply as _apply_served_effects
+
+_apply_served_effects()

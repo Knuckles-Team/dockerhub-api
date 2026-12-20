@@ -48,7 +48,7 @@ def test_list_platforms_multiarch(registry_api):
 
 
 def test_get_config_follows_index_to_amd64(registry, registry_api):
-    result = registry_api.get_config("nginx", "latest")
+    result = registry_api._get_config("nginx", "latest")
     assert result["data"]["architecture"] == "amd64"
     assert result["data"]["os"] == "linux"
     # It resolved index -> amd64 child -> config blob.
@@ -58,14 +58,14 @@ def test_get_config_follows_index_to_amd64(registry, registry_api):
 
 
 def test_inspect_combines_digest_and_platforms(registry_api):
-    result = registry_api.inspect("nginx", "latest")
+    result = registry_api._inspect("nginx", "latest")
     assert result["data"]["digest"] == INDEX_DIGEST
     assert len(result["data"]["platforms"]) == 2
     assert "config" not in result["data"]
 
 
 def test_inspect_with_config(registry_api):
-    result = registry_api.inspect("nginx", "latest", include_config=True)
+    result = registry_api._inspect("nginx", "latest", include_config=True)
     assert result["data"]["config"]["architecture"] == "amd64"
 
 

@@ -22,6 +22,9 @@ from dockerhub_api.dockerhub_response_models import (
 class DockerHubApiAuth(DockerHubApiBase):
     """``/v2/auth/token``, ``/v2/users/login``, ``/v2/users/2fa-login``."""
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST) that also
+    # mints a session credential — declared destructive, served destructive
+    # and gated.
     def create_auth_token(self, identifier: str, secret: str) -> dict[str, Any]:
         """Mint a short-lived JWT bearer from an identifier + secret.
 
@@ -33,6 +36,9 @@ class DockerHubApiAuth(DockerHubApiBase):
         envelope["data"] = validate_lenient(JwtToken, envelope["data"])
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST) that also
+    # mints a session credential — declared destructive, served destructive
+    # and gated.
     def login(self, username: str, password: str) -> dict[str, Any]:
         """Authenticate via the legacy login endpoint.
 
@@ -61,6 +67,9 @@ class DockerHubApiAuth(DockerHubApiBase):
         envelope["data"] = validate_lenient(LoginResult, data)
         return envelope
 
+    # Row CONN-DOCKERHUB-API-CONNECTOR-CONTENT-R008: a write (POST) that also
+    # completes a session login — declared destructive, served destructive
+    # and gated.
     def two_factor_login(self, login_2fa_token: str, code: str) -> dict[str, Any]:
         """Complete a 2FA login with the TOTP code (``POST /v2/users/2fa-login``)."""
         model = TwoFactorLoginModel(login_2fa_token=login_2fa_token, code=code)

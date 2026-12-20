@@ -16,11 +16,13 @@ warnings.filterwarnings("ignore", message=".*urllib3.*or charset_normalizer.*")
 
 from dockerhub_api.mcp import (
     register_admin_tools,
+    register_hand_served_tools,
     register_kg_tools,
 )
 
 # SDK discovery registers the register_<tag>_tools functions bound in this module.
 __all__ = [
     "register_admin_tools",
+    "register_hand_served_tools",
     "register_kg_tools",
 ]
