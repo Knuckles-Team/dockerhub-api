@@ -59,6 +59,31 @@ The `dockerhub-mcp` server serves its packaged skills, prompts and ontology to a
 - The external system is reachable with operator-supplied credentials.
 - The SDK and engine contracts the rows cite are at the floors declared in `pyproject.toml`.
 
+## Cross-connector use cases
+
+The connector's served classes join the fleet's graph through the access contracts in `dockerhub_api/ontology/access_contracts.ttl` and the connector ontology in `dockerhub_api/ontology/dockerhub.ttl`.
+
+### CQ-1 Which Docker Hub image repositories back the fleet's container images?
+
+- Join keys: `core:Repository` keyed by its `name` (the namespace/repository pair the served tools read) against the fleet's image records; the tag contract keys `infra:ContainerImage` by its tag name within the same repository.
+- OWL: the repository access contract binds `da:repositoryAccess` to `core:Repository` with the `dh:name`, `infra:lastPushedAt` and `infra:pullCount` property bindings; the tag contract binds `da:tagAccess` to `infra:ContainerImage` with `dh:repository` and `dh:lastUpdated`.
+- SHACL: the contract shapes constrain each binding to its served field (`data.results` records, `page` pagination, 300 s freshness), so a joined repository or tag missing its key field, or one staler than the freshness bound, fails the shape.
+- UQL: match (r:`core:Repository`)-[:sourceId "dockerhub-api"]->(c) where c.pullCount and c.lastPushedAt are bound, return r.name, c.pullCount.
+
+### CQ-2 Which tags does a fleet image repository carry, and how fresh are they?
+
+- Join keys: the tag name within the repository (`dh:repository` plus the tag's `name`), the same pair the served tag tools read.
+- OWL: `da:tagAccess` binds `infra:ContainerImage` with `dh:repository` (the owning repository) and `dh:lastUpdated` (the tag's last update), both reachable through the served `dockerhub_get_repository_tags` operation.
+- SHACL: the tag shape requires the `dh:repository` and `dh:lastUpdated` bindings on every served tag record and rejects a record whose pagination window ran past the declared page size.
+- UQL: match (t:`infra:ContainerImage`)-[:repository]->(r) where r.name = $repo, return t.name, t.lastUpdated order by t.lastUpdated desc.
+
+### CQ-3 Which fleet automation identities hold Docker Hub access, and to which repositories?
+
+- Join keys: the token `secret_ref` (`openbao://apps/dockerhub-mcp/...`) as the identity reference and the namespace as the repository join, since the served token tools never return a token value.
+- OWL: the connector ontology declares `dh:AccessToken` with the `grantsAccessTo` and `inNamespace` object properties and the `scopes` and `permission` datatype properties, so a token joins the repositories it may reach without carrying a credential.
+- SHACL: the shape forbids a served token record from holding any field shaped like a credential value and requires every token to carry its `secret_ref` and scope set.
+- UQL: match (a:dh:AccessToken)-[:grantsAccessTo]->(r:`core:Repository`)-[:sourceId "dockerhub-api"]-[:inNamespace]->(n), return a.scopes, r.name, n.name.
+
 ## Traceability
 
 | Label | Rows | Design section | Test ID | Evidence |
