@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.5.1] - 2026-12-22
+
+The package index also has a 1.5.0. It was published on 2026-11-12 from older code under a wrong number. Use 1.5.1.
+
+### Breaking
+- Every tool that changes Docker Hub or a registry asks for a confirmation and for the approval of the host. The registry reads that return image configuration or raw blob content ask too.
+- `dockerhub_create_access_token` and `dockerhub_create_org_access_token` return a reference to the stored token. They need `OPENBAO_ADDR` and `OPENBAO_TOKEN_REF`.
+
+### Changed
+- A new access token is written to the secret store and its value is never returned. When the store refuses it, the token is revoked.
+- The configuration reads return a fixed set of fields.
+- Require scion-sdk 0.16.
+
 ## [1.4.3] - 2026-12-03
 
 ### Changed
@@ -51,9 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Central connector migration: requires `agent-connector-sdk>=0.5.4`; server bootstrap, version, containers, ontology artifacts, security scaffold and pre-commit config are provided centrally.
 
-## [Unreleased]
-
 ## [0.1.0] - 2026-06-11
+
+
 
 ### Added
 
